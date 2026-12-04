@@ -1250,6 +1250,18 @@ button.dc-name:hover{text-decoration-color:var(--green)}
 .mv-acciones{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.4rem}
 .mv-btn{min-height:36px;padding:0 .7rem;border-radius:20px;border:1.5px solid var(--line);background:var(--paper-raised);color:var(--green);font-family:'Inter',sans-serif;font-size:.74rem;font-weight:700;cursor:pointer}
 .mv-btn:hover{border-color:var(--green)}
+/* F6.4 · estado de cada comida planificada */
+.est-ctl{display:flex;gap:.35rem;flex-wrap:wrap;margin-top:.45rem}
+.est-btn{min-height:36px;padding:0 .65rem;border-radius:20px;border:1.5px solid var(--line);background:var(--paper-raised);color:var(--ink-soft);font-family:'Inter',sans-serif;font-size:.72rem;font-weight:700;cursor:pointer}
+.est-btn:hover{border-color:var(--green)}
+.est-btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.est-btn[aria-pressed="true"]{color:var(--green-deep);border-color:var(--green);background:var(--green-light)}
+.est-btn.est-pendiente[aria-pressed="true"]{background:transparent;border-style:dashed;border-color:var(--ink-soft);color:var(--ink-soft)}
+.est-btn.est-compra[aria-pressed="true"]{background:var(--gold-light);border-color:var(--gold-deep);color:var(--gold-deep)}
+.est-btn.est-preparado[aria-pressed="true"]{background:var(--sage-light);border-color:var(--sage);color:var(--green-deep)}
+.est-btn.est-consumido[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.est-nota{font-size:.74rem;color:var(--ink-soft);margin:.7rem 1.1rem 1rem;line-height:1.4}
+.cal-est{margin-left:.25rem;font-size:.75rem}
 #mv-modal{z-index:210}
 #mv-modal .modal-body{padding-top:.4rem}
 #mv-modal .mh-main{flex:1;min-width:0}
@@ -1705,9 +1717,97 @@ function menuHuecoOcupado(sem,dia,tipo){ const id=menuEfectivoDia(sem,dia)[tipo]
 function menuAnadirReceta(sem,dia,tipo,recId){
   if(!SEMANAS.includes(sem)||!DIAS.includes(dia)||!TIPOS.includes(tipo)||!getR(recId)) return {ok:false,motivo:'invalido'};
   if(menuHuecoOcupado(sem,dia,tipo)) return {ok:false,motivo:'ocupado'};
-  const ov=menuOverridesLoad();
+  const ov=menuOverridesLoad(), antesCompra=compraIngredientes(sem);
   ov[sem]=ov[sem]||{}; ov[sem][dia]=ov[sem][dia]||{}; ov[sem][dia][tipo]=recId;
-  return {ok:true,guardado:menuOverridesSave()};
+  const guardado=menuOverridesSave();
+  mvRevisarCompra(SEMANAS.indexOf(sem),antesCompra,compraIngredientes(sem)); // F6.4: igual que sustituir/intercambiar
+  return {ok:true,guardado};
+}
+
+/* ══════════ F6.4 · ESTADO DE CADA COMIDA PLANIFICADA ══════════
+   Pendiente → Compra realizada → Preparado → Consumido. Es un seguimiento manual, nada más:
+   - Se guarda por COMIDA CONCRETA (fecha + franja, igual que REGISTRO), no por receta: dos comidas con la misma receta
+     tienen estados independientes, y la misma franja del ciclo de 4 semanas es otra comida cada mes.
+   - Cada entrada guarda también el id de la receta con la que se marcó. Solo vale mientras esa receta siga ocupando
+     la franja en el menú efectivo; si no (sustituida, vaciada, cambiada por una plantilla o por data.json), la comida
+     se muestra «Pendiente». No hace falta engancharse a cada vía que cambia el menú, y no se pueden mostrar estados
+     de una receta que ya no está.
+   - «Pendiente» = sin entrada. Nada se marca por hora ni por fecha.
+   - «Consumido» NO toca REGISTRO, calorías ni macros: el registro nutricional real sigue siendo el de ✎.
+   - No modifica DATA, data.json ni los overrides del menú. */
+const COMIDA_EST_KEY='mimenu_comidas_estado_v1';
+const COMIDA_ESTADOS=[
+  {k:'pendiente',n:'Pendiente',i:''},
+  {k:'compra',n:'Compra realizada',i:'🛒'},
+  {k:'preparado',n:'Preparado',i:'🥘'},
+  {k:'consumido',n:'Consumido',i:'🍽️'}
+];
+let _comEst=null, _comEstIlegible=false;
+function comEstLoad(){
+  if(_comEst) return _comEst;
+  let raw={}, txt=null;
+  try{ txt=localStorage.getItem(COMIDA_EST_KEY); }catch(e){}
+  if(txt){
+    try{ const p=JSON.parse(txt); if(p&&typeof p==='object'&&!Array.isArray(p)) raw=p; else _comEstIlegible=true; }
+    catch(e){ _comEstIlegible=true; } // lo guardado no se entiende: no se da por vacío ni se sobrescribe
+  }
+  const clean={};
+  Object.keys(raw).forEach(k=>{
+    const v=raw[k];
+    if(/^\d{4}-\d{2}-\d{2}\|[a-z_]+$/.test(k)&&v&&typeof v==='object'&&['compra','preparado','consumido'].includes(v.e)&&typeof v.r==='string'&&v.r) clean[k]={e:v.e,r:v.r};
+  });
+  return (_comEst=clean);
+}
+function comEstSave(){
+  comEstLoad();
+  if(_comEstIlegible){ console.warn('Estados de comidas ilegibles en este navegador: no se sobrescriben.'); return false; }
+  try{ localStorage.setItem(COMIDA_EST_KEY,JSON.stringify(_comEst)); return true; }
+  catch(e){ console.warn('No se pudo guardar el estado de las comidas:',e); return false; }
+}
+// Estado vigente de la comida de esa fecha y franja cuya receta es recId (la del menú efectivo)
+function comEstDe(fecha,tipo,recId){
+  const v=comEstLoad()[regKey(fecha,tipo)];
+  return v&&recId&&v.r===recId?v.e:'pendiente';
+}
+function comEstNombre(k){ const e=COMIDA_ESTADOS.find(x=>x.k===k); return e?e.n:'Pendiente'; }
+// Fija el estado. false = no se ha podido guardar (en memoria queda como estaba).
+function comEstPoner(fecha,tipo,recId,e){
+  if(!recId||!getR(recId)||!COMIDA_ESTADOS.some(x=>x.k===e)) return false;
+  const m=comEstLoad(), copia=JSON.stringify(m), k=regKey(fecha,tipo);
+  if(e==='pendiente') delete m[k]; else m[k]={e,r:recId};
+  if(!comEstSave()){ _comEst=JSON.parse(copia); return false; }
+  return true;
+}
+// Tras cambiar el menú: toda franja cuya receta ha cambiado vuelve a «Pendiente»; los traspasos (solo al intercambiar)
+// llevan el estado junto con la receta a su nueva franja. previos[i] = receta que había en cambios[i] antes del cambio.
+function comEstTrasCambio(cambios,previos,traspasos){
+  const m=comEstLoad(), copia=JSON.stringify(m); let cambia=false;
+  cambios.forEach((c,i)=>{
+    if((previos[i]||'')===(c.id||'')) return;
+    const k=regKey(mvFecha(c),c.tipo);
+    if(m[k]){ delete m[k]; cambia=true; }
+  });
+  (traspasos||[]).forEach(t=>{
+    if(!t.e||t.e==='pendiente'||!t.id) return;
+    m[regKey(t.fecha,t.tipo)]={e:t.e,r:t.id}; cambia=true;
+  });
+  if(!cambia) return true;
+  if(!comEstSave()){ _comEst=JSON.parse(copia); return false; }
+  return true;
+}
+// Botones de estado de una comida del panel del día (solo si el hueco tiene receta)
+function comEstHtml(dia,tipo,fecha,r){
+  const act=comEstDe(fecha,tipo,r.id), clave=escAttr(dia+'|'+tipo);
+  return `<div class="est-ctl" role="group" aria-label="Estado de la comida: ${escAttr(r.nombre||'')}">${COMIDA_ESTADOS.map(e=>
+    `<button type="button" class="est-btn est-${e.k}" data-est="${clave}" data-e="${e.k}" aria-pressed="${act===e.k}" onclick="event.stopPropagation();comEstCambiar('${dia}','${tipo}','${e.k}')">${e.i?e.i+' ':''}${e.n}</button>`).join('')}</div>`;
+}
+function comEstCambiar(dia,tipo,e){
+  const recId=getMenuDia(dia)[tipo];
+  if(!recId||!getR(recId)) return;
+  const ok=comEstPoner(getFechaDia(dia),tipo,recId,e);
+  renderCal();
+  const b=document.querySelector(`.est-btn[data-est="${dia}|${tipo}"][data-e="${e}"]`); if(b) b.focus(); // el teclado no pierde el sitio
+  if(!ok) showToast('⚠ No se ha podido guardar el estado en este navegador',5000);
 }
 
 // Separa lo CONSUMIDO (solo lo registrado) de lo PLANIFICADO (menú). Un hueco planificado sin registro NO se da por
@@ -4748,7 +4848,7 @@ function renderCal(){
     const isSel=selectedDay===dia;
     const filas=CAL_FRANJAS.filter(t=>!POSTRE_TIPOS.includes(t)||dm[t]).map(t=>{
       const id=dm[t], r=id?getR(id):null, reg=REGISTRO[regKey(fecha,t)];
-      const nombre=!id?'<span class="cal-rn vacio">—</span>':(r?`<span class="cal-rn">${escAttr(r.nombre)}${reg?' <span class="cal-reg" title="Hay registro de lo comido">✓</span>':''}</span>`:'<span class="cal-rn aviso">Receta no encontrada</span>');
+      const nombre=!id?'<span class="cal-rn vacio">—</span>':(r?`<span class="cal-rn">${escAttr(r.nombre)}${reg?' <span class="cal-reg" title="Hay registro de lo comido">✓</span>':''}${(()=>{ const es=comEstDe(fecha,t,id); if(es==='pendiente') return ''; const d=COMIDA_ESTADOS.find(x=>x.k===es); return ` <span class="cal-est" role="img" title="${d.n}" aria-label="Estado: ${d.n}">${d.i}</span>`; })()}</span>`:'<span class="cal-rn aviso">Receta no encontrada</span>');
       return `<div class="cal-row"><span class="cal-rl"><i class="cal-dot dot-${POSTRE_TIPOS.includes(t)?'postre':t}"></i>${CAL_ETQ[t]}</span>${nombre}</div>`;
     }).join('');
     return `<section class="cal-day ${isToday?'today':''} ${isSel?'selected':''}" aria-label="${escAttr(DIAS_L[dia]+' '+date.getDate())}">
@@ -4829,6 +4929,7 @@ function mealItemHtml(tipo,dia,fecha,dm,esPostre){
           <span class="mm mm-g">G: ${Math.round(s.grasas)}g</span>
         </div>`:''}
         ${badge}
+        ${r?comEstHtml(dia,tipo,fecha,r):''}
         ${!reg&&dm[tipo]?mvAccionesHtml(dia,tipo,!!r):''}
       </div>
     </div>
@@ -4884,6 +4985,7 @@ function renderDayPanel(dia){
     ${(rd.otros||[]).map(o=>`<div class="day-real-row"><span class="drr-icon">📔</span> Otro registro (${escAttr(o.tipo||'—')}): ${escAttr(o.estado==='no_comido'?'No consumida':(regNombre(o)))} <span class="mono">${Math.round(o.kcal||0)} kcal</span></div>`).join('')}
     <div class="pt-barra pt-dia-barra"><button type="button" class="mv-btn" onclick="plAbrir('dia',{dia:'${dia}'})">⧉ Duplicar este día</button></div>
     <div>${mealsHtml}</div>
+    <p class="est-nota">Los estados (pendiente, compra realizada, preparado, consumido) son solo de seguimiento: no registran calorías ni cambian el diario. Lo realmente comido se registra con ✎.</p>
   `;
 }
 
@@ -5367,6 +5469,13 @@ function mvLugar(h){ return `${SEM_L[SEMANAS.indexOf(h.sem)]} · ${DIAS_L[h.dia]
 function mvId(h){ return menuEfectivoDia(h.sem,h.dia)[h.tipo]||null; }
 function mvFecha(h){ return getFechaDia(h.dia,SEMANAS.indexOf(h.sem)); }
 function mvRegistrado(h){ return !!REGISTRO[regKey(mvFecha(h),h.tipo)]; }
+// F6.4 · una comida con registro, o marcada como «Consumido», no se sustituye ni se intercambia (se conserva lo ya comido)
+function mvMotivoBloqueo(h){
+  if(mvRegistrado(h)) return 'ya tiene un registro de lo comido';
+  if(comEstDe(mvFecha(h),h.tipo,mvId(h))==='consumido') return 'está marcada como «Consumido» (cambia antes su estado)';
+  return null;
+}
+function mvBloqueada(h){ return !!mvMotivoBloqueo(h); }
 // Una receta puede ir a otra franja si es de la misma categoría de franja, o si su propia categoría es la del destino
 function mvEncaja(r,desde,hasta){ return mvCategoria(desde)===mvCategoria(hasta)||r.tipo===mvCategoria(hasta); }
 function mvMotivoIntercambio(a,b){ // null si se puede intercambiar
@@ -5374,16 +5483,17 @@ function mvMotivoIntercambio(a,b){ // null si se puede intercambiar
   const ra=getR(mvId(a)), rb=getR(mvId(b));
   if(!ra) return 'El origen no tiene una receta válida';
   if(!rb) return 'Sin receta que intercambiar';
-  if(mvRegistrado(a)||mvRegistrado(b)) return 'Ya tiene un registro de lo comido';
+  const bloqueo=mvMotivoBloqueo(a)||mvMotivoBloqueo(b); if(bloqueo) return amCap(bloqueo);
   if(!mvEncaja(ra,a.tipo,b.tipo)||!mvEncaja(rb,b.tipo,a.tipo)) return 'Franja no compatible';
   if(ra.id===rb.id) return 'Es la misma receta';
   return null;
 }
 // Escribe uno o varios huecos a la vez. Si el nuevo valor es el del menú base, el override sobra y se retira.
-function mvGuardar(cambios){
+function mvGuardar(cambios,traspasos){
   const ov=menuOverridesLoad(), copia=JSON.stringify(ov);
   const semanas=[...new Set(cambios.map(c=>c.sem))];
   const antes=semanas.map(compraIngredientes);
+  const previos=cambios.map(c=>mvId(c)); // F6.4: receta que había en cada franja antes del cambio
   cambios.forEach(({sem,dia,tipo,id})=>{
     const menu=DATA.menu||{}, base=((menu[sem]?menu[sem][dia]:menu[dia])||{})[tipo];
     ov[sem]=ov[sem]||{}; ov[sem][dia]=ov[sem][dia]||{};
@@ -5393,6 +5503,7 @@ function mvGuardar(cambios){
   });
   if(!menuOverridesSave()){ _menuOv=JSON.parse(copia); return false; }
   semanas.forEach((sem,i)=>mvRevisarCompra(SEMANAS.indexOf(sem),antes[i],compraIngredientes(sem)));
+  comEstTrasCambio(cambios,previos,traspasos); // si falla el guardado, comEstDe ya oculta los estados de recetas que no están
   return true;
 }
 // «Comprado» y «Ya lo tengo» se conservan mientras sigan cubriendo lo necesario. Si de un ingrediente hace falta alguna
@@ -5413,14 +5524,16 @@ function mvRevisarCompra(idx,antes,despues){
 }
 function mvIntercambiar(a,b){
   const motivo=mvMotivoIntercambio(a,b); if(motivo) return {ok:false,motivo};
-  const ia=mvId(a), ib=mvId(b);
-  return mvGuardar([{...a,id:ib},{...b,id:ia}])?{ok:true}:{ok:false,motivo:'No se ha podido guardar en este navegador'};
+  const ia=mvId(a), ib=mvId(b), fa=mvFecha(a), fb=mvFecha(b);
+  // F6.4: el estado viaja con la receta (la receta preparada de A pasa a B ya preparada). «Consumido» no llega aquí: está bloqueado.
+  const traspasos=[{fecha:fa,tipo:a.tipo,id:ib,e:comEstDe(fb,b.tipo,ib)},{fecha:fb,tipo:b.tipo,id:ia,e:comEstDe(fa,a.tipo,ia)}];
+  return mvGuardar([{...a,id:ib},{...b,id:ia}],traspasos)?{ok:true}:{ok:false,motivo:'No se ha podido guardar en este navegador'};
 }
 function mvSustituir(h,recId){
   const r=getR(recId);
   if(!r||r.tipo!==mvCategoria(h.tipo)) return {ok:false,motivo:'La receta no es de la categoría de esta franja'};
   if(!mvId(h)||mvId(h)===recId) return {ok:false,motivo:'No hay nada que sustituir'};
-  if(mvRegistrado(h)) return {ok:false,motivo:'Esta comida ya tiene un registro de lo comido'};
+  if(mvBloqueada(h)) return {ok:false,motivo:'Esta comida '+mvMotivoBloqueo(h)};
   return mvGuardar([{...h,id:recId}])?{ok:true}:{ok:false,motivo:'No se ha podido guardar en este navegador'};
 }
 function mvAccionesHtml(dia,tipo,hayReceta){
@@ -5441,7 +5554,7 @@ function mvAbrir(modo,dia,tipo){
     :`<div class="am-sec"><input type="search" class="recipe-search" id="mv-q" placeholder="Buscar receta…" aria-label="Buscar receta" oninput="mvState.q=this.value;mvPintar()"><div class="mv-lista" id="mv-lista"></div></div>`)
     +`<div class="am-msg" id="mv-msg" role="status" aria-live="polite"></div>
       <div class="am-actions"><button type="button" class="am-cancel" onclick="mvCerrar()">Cancelar</button><button type="button" class="am-confirm" id="mv-ok" onclick="mvConfirmar()">${modo==='swap'?'Intercambiar':'Sustituir'}</button></div>`;
-  if(mvRegistrado(origen)) mvState.error='Esta comida ya tiene un registro de lo comido.';
+  if(mvBloqueada(origen)) mvState.error='Esta comida '+mvMotivoBloqueo(origen)+'.';
   mvPintar();
   document.getElementById('mv-modal').classList.add('open');
   document.getElementById('mv-modal').scrollTop=0;
@@ -5478,10 +5591,10 @@ function mvPintar(){
     const cat=mvCategoria(s.origen.tipo), actual=mvId(s.origen);
     const todas=DATA.recetas.filter(r=>r.tipo===cat&&r.id!==actual);
     const vis=todas.filter(r=>coincideBusqueda(r.nombre||'',s.q));
-    lista.innerHTML=vis.map(r=>mvOpcion(s.recId===r.id,mvRegistrado(s.origen),`mvElegir('recId','${escAttr(r.id)}')`,amCap(cat),r.nombre,mvNutri(r))).join('')
+    lista.innerHTML=vis.map(r=>mvOpcion(s.recId===r.id,mvBloqueada(s.origen),`mvElegir('recId','${escAttr(r.id)}')`,amCap(cat),r.nombre,mvNutri(r))).join('')
       ||`<p class="mv-vacio">${todas.length?'Ninguna receta coincide con la búsqueda.':'No hay otras recetas de la categoría «'+escAttr(cat)+'».'}</p>`;
     const n=s.recId&&getR(s.recId);
-    listo=!!n&&!mvRegistrado(s.origen);
+    listo=!!n&&!mvBloqueada(s.origen);
     texto=n?`Antes: ${ro?mvNutri(ro):'receta no encontrada'}. Después: ${mvNutri(n)}.`:`Elige una receta de la categoría «${cat}».`;
   }
   msg.className='am-msg'+(s.error?' warn':'');
@@ -5555,7 +5668,7 @@ function plPrevision(destinos){
       const a=actual[t]||'', n=nuevo[t]||'';
       if(a===n) return;
       const h={sem,dia,tipo:t};
-      if(mvRegistrado(h)){ r.protegidas.push(h); return; }
+      if(mvBloqueada(h)){ r.protegidas.push(h); return; }
       r.cambios.push({...h,id:n});
       if(!a) r.nuevas++; else if(!n) r.vaciadas++; else r.reemplazadas++;
       if(n&&!getR(n)) r.faltan++;
@@ -5602,7 +5715,7 @@ function plResumen(p){
   if(!p.cambios.length&&!p.protegidas.length) return 'El destino ya tiene esa misma planificación.';
   const partes=[n(p.nuevas,'franja se rellena','franjas se rellenan'),n(p.reemplazadas,'se reemplaza','se reemplazan'),n(p.vaciadas,'queda vacía','quedan vacías')];
   let t=partes.join(' · ')+'.';
-  if(p.protegidas.length) t+=' Se conservan sin cambios por tener registro: '+p.protegidas.map(mvLugar).join('; ')+'.';
+  if(p.protegidas.length) t+=' Se conservan sin cambios por tener registro o estar marcadas como «Consumido»: '+p.protegidas.map(mvLugar).join('; ')+'.';
   if(p.faltan) t+=' Aviso: '+n(p.faltan,'receta copiada ya no existe','recetas copiadas ya no existen')+'.';
   return t;
 }

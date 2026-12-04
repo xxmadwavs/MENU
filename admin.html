@@ -278,6 +278,17 @@ input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:ins
 .admin-filter-row .sub-tabs{flex:1;min-width:0;margin-bottom:0}
 .fav-chip{flex-shrink:0;min-height:44px;padding:0 .9rem;border-radius:var(--r);border:1px solid var(--line);background:var(--paper-raised);color:var(--ink-soft);font-weight:700;font-size:.78rem;cursor:pointer;box-shadow:var(--shadow);transition:all .18s;white-space:nowrap}
 .fav-chip.active{background:var(--berry);border-color:var(--berry);color:#fff}
+/* Filtro por etiquetas + estado de filtros */
+.tag-filter{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin:0 0 .6rem}
+.tag-filter-lbl{font-size:.76rem;font-weight:700;color:var(--ink-soft);margin-right:.2rem}
+.tag-chip{min-height:40px;padding:0 .85rem;border-radius:999px;border:1.5px solid var(--line);background:var(--paper-raised);color:var(--ink);font-size:.8rem;font-weight:600;cursor:pointer;white-space:nowrap;transition:all .15s}
+.tag-chip:hover{border-color:var(--green)}
+.tag-chip.active{background:var(--green);border-color:var(--green);color:#fbf6ea}
+.filter-status{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;margin:0 0 .75rem;font-size:.8rem;font-weight:600;color:var(--ink-soft)}
+.filter-status .fs-active{color:var(--gold-deep);font-weight:700}
+.btn-clear-filters{min-height:44px;padding:0 1rem;border-radius:var(--r-sm);border:1.5px dashed var(--gold-deep);background:var(--gold-light);color:var(--gold-deep);font-size:.8rem;font-weight:700;cursor:pointer}
+.btn-clear-filters:hover{background:var(--gold);color:#fff}
+.btn-clear-filters[hidden]{display:none}
 .recipe-item-top{display:flex;align-items:flex-start;gap:.5rem}
 .recipe-item-top .recipe-item-name{flex:1;min-width:0}
 .fav-btn{flex-shrink:0;width:40px;height:40px;margin:-6px -6px 0 0;border-radius:50%;border:none;background:transparent;color:var(--ink-soft);font-size:1.45rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .15s,background .15s,color .15s;-webkit-appearance:none}
@@ -305,6 +316,20 @@ label.tag-opt.on{background:var(--green-light);border-color:var(--green);color:v
 .recipe-item .recipe-actions{width:100%;justify-content:space-between;align-items:center;gap:.5rem;padding-top:.65rem;border-top:1px solid var(--line)}
 .recipe-actions .btn-secondary{min-height:44px;padding:0 1.2rem;font-size:.82rem}
 .recipe-actions .btn-danger{min-height:44px;min-width:44px;font-size:.9rem}
+/* MINIATURA DE RECETA (foto o espacio alternativo por tipo) */
+.ri-headrow{display:flex;gap:.75rem;align-items:flex-start}
+.ri-headrow .ri-head{flex:1;min-width:0}
+.ri-media{position:relative;flex:0 0 64px;width:64px;height:64px;border-radius:var(--r-sm);overflow:hidden;background:var(--gold-light);display:flex;align-items:center;justify-content:center}
+.ri-media.t-comida{background:var(--sage-light)}
+.ri-media.t-cena{background:var(--plum-light)}
+.ri-media.t-postre{background:var(--berry-light)}
+.ri-media.t-snack{background:var(--clay-light)}
+.ri-media.t-otro{background:var(--green-light)}
+.ri-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ri-ph{font-size:1.6rem;line-height:1;opacity:.85}
+.ri-media.has-img .ri-ph{display:none}
+.ri-por{font-size:.74rem;font-weight:700;color:var(--ink-soft)}
+.field-hint{font-size:.72rem;color:var(--ink-soft);margin-top:.25rem;line-height:1.4}
 /* POSIBLES DUPLICADOS DE INGREDIENTES (solo aviso, tono ámbar suave) */
 .dup-box{background:#fbf3df;border:1px solid #ead9a8;border-left:4px solid var(--gold);border-radius:var(--r);padding:.85rem 1rem;margin:.75rem 0;box-shadow:var(--shadow);color:#5e4710}
 .dup-box.dup-ok{background:var(--paper-raised);border-color:var(--line);border-left-color:var(--green);color:var(--ink-soft)}
@@ -329,6 +354,23 @@ label.tag-opt.on{background:var(--green-light);border-color:var(--green);color:v
 .cat-chip{flex:0 0 auto;min-height:38px;padding:0 .85rem;border-radius:999px;border:1.5px solid var(--line);background:var(--paper-raised);color:var(--ink-soft);font-size:.76rem;font-weight:700;cursor:pointer;white-space:nowrap;transition:all .15s;-webkit-appearance:none}
 .cat-chip:hover{border-color:var(--green)}
 .cat-chip.active{background:var(--green);border-color:var(--green);color:#fbf6ea}
+/* Categorización rápida (ingredientes sin categoría) */
+.catq{background:var(--paper-raised);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:var(--r);padding:.85rem 1rem;margin:.75rem 0;box-shadow:var(--shadow)}
+.catq.catq-ok{border-left-color:var(--green)}
+.catq-title{font-weight:800;font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft)}
+.catq-count{font-weight:700;font-size:.95rem;color:var(--green-deep);margin-top:.15rem}
+.catq-help{font-size:.74rem;color:var(--ink-soft);line-height:1.45;margin:.35rem 0 .55rem}
+.catq-legend{display:flex;flex-wrap:wrap;gap:.15rem .75rem;font-size:.72rem;color:var(--ink-soft);margin:0 0 .6rem}
+.catq-legend span{white-space:nowrap}
+.catq-list{max-height:min(60vh,540px);overflow-y:auto;border-top:1px solid var(--line)}
+.catq-item{padding:.6rem .1rem .65rem;border-bottom:1px solid var(--line)}
+.catq-name{font-weight:700;font-size:.92rem;overflow-wrap:anywhere}
+.catq-name small{font-weight:500;color:var(--ink-soft);font-size:.72rem;margin-left:.35rem}
+.catq-btns{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.45rem}
+.catq-btn{width:42px;height:42px;padding:0;border-radius:10px;border:1.5px solid var(--line);background:var(--paper-raised);font-size:1.2rem;line-height:1;cursor:pointer;transition:all .12s;-webkit-appearance:none}
+.catq-btn:hover,.catq-btn:focus-visible{border-color:var(--green);background:var(--green-light);outline:none}
+.catq-btn:active{background:var(--green);}
+.catq-empty{padding:.9rem .2rem;font-size:.84rem;color:var(--ink-soft)}
 </style>
 </head>
 <body>
@@ -365,6 +407,11 @@ label.tag-opt.on{background:var(--green-light);border-color:var(--green);color:v
   </div>
   <button class="fav-chip" id="fav-filter-btn" aria-pressed="false" onclick="toggleFavFilter(this)">♥ Favoritas</button>
   </div>
+  <div class="tag-filter" id="recipe-tag-filter" role="group" aria-label="Filtrar por etiquetas"></div>
+  <div class="filter-status" id="recipe-filter-status" aria-live="polite">
+    <span><span id="recipe-count"></span><span id="recipe-active" class="fs-active"></span></span>
+    <button type="button" class="btn-clear-filters" id="btn-clear-filters" onclick="clearRecipeFilters()" hidden>✕ Limpiar filtros</button>
+  </div>
   <div id="recipe-admin-list"></div>
   <div class="float-btn">
     <button class="btn-teal" onclick="openImportModal()" style="background:linear-gradient(135deg,var(--teal),#2d7a6e)">📷 Importar receta</button>
@@ -378,6 +425,19 @@ label.tag-opt.on{background:var(--green-light);border-color:var(--green);color:v
     Añade aquí todos tus ingredientes con sus valores nutricionales por <strong>100g/ml</strong> (o por la unidad que uses). Al crear recetas podrás seleccionarlos del listado.
   </div>
   <div id="ing-dup-box" class="dup-box dup-ok"></div>
+  <div id="catq-box" class="catq">
+    <div class="catq-title">Ingredientes sin categoría</div>
+    <div class="catq-count" id="catq-count"></div>
+    <div id="catq-body">
+      <div class="catq-help">Pulsa el icono de la categoría para asignarla; el ingrediente sale de esta lista. Los cambios viven en el administrador hasta que pulses «Descargar data.json».</div>
+      <div class="catq-legend" id="catq-legend"></div>
+      <div class="search-bar" style="margin-bottom:.5rem">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="catq-search" placeholder="Buscar entre los pendientes..." oninput="renderIngSinCategoria()">
+      </div>
+      <div id="catq-list" class="catq-list"></div>
+    </div>
+  </div>
   <div class="search-bar">
     <span class="search-icon">🔍</span>
     <input type="text" id="ing-search" placeholder="Buscar ingrediente..." oninput="renderIngLib()">
@@ -462,6 +522,10 @@ label.tag-opt.on{background:var(--green-light);border-color:var(--green);color:v
         </div>
         <div></div>
       </div>
+
+      <label for="f-imagen">Imagen (opcional)</label>
+      <input type="text" id="f-imagen" placeholder="https://… o images/receta.jpg" autocomplete="off" inputmode="url" spellcheck="false">
+      <div class="field-hint">Dirección de una foto de esta receta. Si la dejas vacía o no carga, la tarjeta muestra un espacio alternativo.</div>
 
       <label>Descripción (opcional)</label>
       <textarea id="f-desc" rows="2" placeholder="Breve descripción..."></textarea>
@@ -726,6 +790,38 @@ function getSelectedTags(){
 }
 buildTagPicker();
 
+// ===== FILTRO POR ETIQUETAS (solo vista; no se guarda ni toca DATA) =====
+// Varias etiquetas seleccionadas = AND (la receta debe tenerlas todas). Sin persistencia a propósito.
+const adminTagsFilter=new Set();
+function buildTagFilter(){
+  document.getElementById('recipe-tag-filter').innerHTML='<span class="tag-filter-lbl">Etiquetas:</span>'+ETIQUETAS.map(t=>
+    `<button type="button" class="tag-chip" data-tag="${t.id}" aria-pressed="false" onclick="toggleTagFilter('${t.id}')">${t.nombre}</button>`
+  ).join('');
+}
+function syncTagFilterChips(){
+  document.querySelectorAll('#recipe-tag-filter .tag-chip').forEach(b=>{
+    const t=ETIQUETAS.find(x=>x.id===b.dataset.tag), on=adminTagsFilter.has(b.dataset.tag);
+    b.classList.toggle('active',on); b.setAttribute('aria-pressed',on?'true':'false');
+    b.textContent=(on?'✓ ':'')+(t?t.nombre:b.dataset.tag);
+  });
+}
+function toggleTagFilter(id){
+  if(adminTagsFilter.has(id)) adminTagsFilter.delete(id); else adminTagsFilter.add(id);
+  renderRecipeList(adminFilter);
+}
+// Limpia solo los filtros de vista (búsqueda, tipo, favoritas, etiquetas); no toca favoritos ni datos
+function clearRecipeFilters(){
+  const se=document.getElementById('recipe-search-admin'); if(se) se.value='';
+  adminFilter='todas';
+  document.querySelectorAll('.sub-tab').forEach((b,i)=>b.classList.toggle('active',i===0));
+  adminSoloFavoritas=false;
+  const fb=document.getElementById('fav-filter-btn');
+  if(fb){ fb.classList.remove('active'); fb.setAttribute('aria-pressed','false'); }
+  adminTagsFilter.clear();
+  renderRecipeList(adminFilter);
+}
+buildTagFilter();
+
 // ===== RACIONES =====
 // Se guardan dentro de cada receta como entero >=1: receta.raciones=4.
 // Una receta sin el campo (o con un valor no válido) se interpreta como 1 ración.
@@ -739,6 +835,18 @@ function recipeRacionesHtml(r){
   const n=racionesDeReceta(r);
   return `<span class="rm rm-r">🍽️ ${n} ${n===1?'ración':'raciones'}</span>`;
 }
+
+// ===== IMAGEN DE RECETA =====
+// receta.imagen = URL http(s), ruta relativa o data:image (opcional). Sin campo o no válida = sin imagen.
+const IMG_RE=/^(https?:\/\/\S+|data:image\/(?:png|jpe?g|gif|webp|avif);base64,[A-Za-z0-9+\/=]+|(?![a-z][a-z0-9+.-]*:)[^\s<>"'`]+)$/i;
+function imagenUrlValida(u){ return IMG_RE.test(String(u||'').trim()); }
+function imagenDeReceta(r){ const u=r&&typeof r.imagen==='string'?r.imagen.trim():''; return u&&imagenUrlValida(u)?u:''; }
+const TIPO_ICONO={desayuno:'☀️',comida:'🍽️',cena:'🌙',snack:'🍎',postre:'🍰'};
+function recipeMediaHtml(r){
+  const img=imagenDeReceta(r), t=TIPO_ICONO[r.tipo]?r.tipo:'otro';
+  return `<div class="ri-media t-${t}${img?' has-img':''}">${img?`<img src="${esc(img)}" alt="" loading="lazy" decoding="async" onerror="var m=this.parentNode;this.remove();m.classList.remove('has-img')">`:''}<span class="ri-ph" aria-hidden="true">${TIPO_ICONO[r.tipo]||'🍴'}</span></div>`;
+}
+function tiempoTxt(t){ const s=String(t==null?'':t).trim(); return /^\d+$/.test(s)?s+' min':s; }
 
 function toggleFavFilter(btn){
   adminSoloFavoritas=!adminSoloFavoritas;
@@ -911,8 +1019,48 @@ function renderIngDuplicates(){
       <span>Es solo un aviso: no se ha cambiado nada. Revisa cada caso y edita o elimina a mano si procede.</span></div>`;
 }
 
+// ---- Categorización rápida: ingredientes sin categoría válida ----
+// Pendiente = sin categoria, vacía, null/undefined o con un valor que no es una de las 11 categorías.
+// Nunca se autocategoriza: solo se asigna lo que el usuario elige. Solo se escribe ingrediente.categoria.
+function ingTieneCategoriaValida(i){ return !!i && CATEGORIAS_ING.some(x=>x.id===i.categoria); }
+function ingsSinCategoria(){ return (DATA.ingredientes||[]).filter(i=>!ingTieneCategoriaValida(i)); }
+function asignarCategoriaIng(id,cat){
+  if(!CATEGORIAS_ING.some(x=>x.id===cat)) return;
+  const ing=(DATA.ingredientes||[]).find(x=>x.id===id); if(!ing) return;
+  ing.categoria=cat;
+  renderIngLib(); // refresca también la lista de pendientes, el contador y la etiqueta en la biblioteca
+  toast('✓ '+ing.nombre+' → '+categoriaIngLabel(cat),'linear-gradient(135deg,#4a9b8f,#2d7a6e)');
+}
+function renderIngSinCategoria(){
+  const box=document.getElementById('catq-box'); if(!box) return;
+  const pend=ingsSinCategoria();
+  const count=document.getElementById('catq-count'), body=document.getElementById('catq-body');
+  const legend=document.getElementById('catq-legend'), list=document.getElementById('catq-list');
+  if(!pend.length){
+    box.classList.add('catq-ok');
+    count.textContent='✓ Todos los ingredientes tienen categoría';
+    body.style.display='none';
+    return;
+  }
+  box.classList.remove('catq-ok'); body.style.display='';
+  count.textContent='Ingredientes sin categoría: '+pend.length;
+  legend.innerHTML=CATEGORIAS_ING.map(c=>`<span>${c.emoji} ${esc(c.nombre)}</span>`).join('');
+  const q=claveIngrediente(document.getElementById('catq-search').value);
+  const vis=pend.filter(i=>!q||claveIngrediente(i.nombre).includes(q))
+    .sort((a,b)=>String(a.nombre).localeCompare(String(b.nombre),'es'));
+  if(!vis.length){ list.innerHTML='<div class="catq-empty">Ningún ingrediente pendiente coincide con la búsqueda.</div>'; return; }
+  list.innerHTML=vis.map(i=>{
+    const raro=(i.categoria!=null&&i.categoria!=='')?`<small>(categoría desconocida: ${esc(i.categoria)})</small>`:'';
+    return `<div class="catq-item">
+      <div class="catq-name">${esc(i.nombre)}${i.unidad?`<small>por ${esc(i.unidad)}</small>`:''}${raro}</div>
+      <div class="catq-btns">${CATEGORIAS_ING.map(c=>`<button type="button" class="catq-btn" data-cat="${c.id}" title="${esc(c.emoji+' '+c.nombre)}" aria-label="${esc(c.nombre)}: ${esc(i.nombre)}" onclick="asignarCategoriaIng('${i.id}','${c.id}')">${c.emoji}</button>`).join('')}</div>
+    </div>`;
+  }).join('');
+}
+
 function renderIngLib(){
   renderIngDuplicates();
+  renderIngSinCategoria();
   const query=(document.getElementById('ing-search')?.value||'').toLowerCase();
   const cont=document.getElementById('ing-lib-list');
   const list=DATA.ingredientes
@@ -1048,9 +1196,20 @@ function renderRecipeList(tipo){
   let list=tipo==='todas'?DATA.recetas:DATA.recetas.filter(r=>r.tipo===tipo);
   if(adminSoloFavoritas) list=list.filter(r=>isFav(r.id));
   if(q) list=list.filter(r=>normalizeSearch(r.nombre).includes(q));
+  if(adminTagsFilter.size) list=list.filter(r=>{
+    const t=Array.isArray(r.etiquetas)?r.etiquetas:[]; // sin campo o [] = sin etiquetas
+    return [...adminTagsFilter].every(id=>t.includes(id));
+  });
+  // contador + indicador de filtros activos (cada filtro cuenta 1; cada etiqueta cuenta 1)
+  const nAct=(q?1:0)+(tipo!=='todas'?1:0)+(adminSoloFavoritas?1:0)+adminTagsFilter.size;
+  syncTagFilterChips();
+  document.getElementById('recipe-count').textContent=list.length+(list.length===1?' receta':' recetas');
+  document.getElementById('recipe-active').textContent=nAct?' · Filtros activos: '+nAct:'';
+  document.getElementById('btn-clear-filters').hidden=!nAct;
   if(!list.length){
     let msg;
-    if(adminSoloFavoritas){
+    if(adminTagsFilter.size) msg='No hay recetas que coincidan con estos filtros.';
+    else if(adminSoloFavoritas){
       if(q) msg='No se han encontrado recetas favoritas para “'+esc(rawQuery)+'”.';
       else if(!DATA.recetas.some(r=>isFav(r.id))) msg='Aún no tienes recetas favoritas.';
       else msg='No hay recetas favoritas de este tipo.';
@@ -1064,15 +1223,18 @@ function renderRecipeList(tipo){
   cont.innerHTML=list.map(r=>`
     <div class="recipe-item${isFav(r.id)?' is-fav':''}">
       <div class="recipe-item-info">
-        <div class="ri-head">
-          <div class="recipe-item-top">
-            <div class="recipe-item-name">${r.nombre}</div>
-            <button class="fav-btn${isFav(r.id)?' on':''}" aria-pressed="${isFav(r.id)}" aria-label="${isFav(r.id)?'Quitar de favoritas':'Marcar como favorita'}" title="${isFav(r.id)?'Quitar de favoritas':'Marcar como favorita'}" onclick="toggleFav('${r.id}')">${isFav(r.id)?'♥':'♡'}</button>
+        <div class="ri-headrow">
+          ${recipeMediaHtml(r)}
+          <div class="ri-head">
+            <div class="recipe-item-top">
+              <div class="recipe-item-name">${esc(r.nombre||'')}</div>
+              <button class="fav-btn${isFav(r.id)?' on':''}" aria-pressed="${isFav(r.id)}" aria-label="${isFav(r.id)?'Quitar de favoritas':'Marcar como favorita'}" title="${isFav(r.id)?'Quitar de favoritas':'Marcar como favorita'}" onclick="toggleFav('${r.id}')">${isFav(r.id)?'♥':'♡'}</button>
+            </div>
+            <span class="tipo-badge b-${r.tipo}">${r.tipo}</span>
           </div>
-          <span class="tipo-badge b-${r.tipo}">${r.tipo}</span>
         </div>
         <div class="recipe-item-meta ri-info">
-          ${r.tiempo?`<span class="rm rm-r">⏱ ${esc(r.tiempo)}</span>`:''}
+          ${r.tiempo?`<span class="rm rm-r">⏱ ${esc(tiempoTxt(r.tiempo))}</span>`:''}
           ${recipeRacionesHtml(r)}
         </div>
         ${recipeTagsHtml(r)}
@@ -1082,6 +1244,7 @@ function renderRecipeList(tipo){
           <span class="rm rm-c">CH:${Math.round(r.carbos)}g</span>
           <span class="rm rm-g">G:${Math.round(r.grasas)}g</span>
         </div>
+        ${racionesDeReceta(r)>1?`<div class="ri-por">Por ración: ${Math.round(r.kcal/racionesDeReceta(r))} kcal · P ${Math.round(r.proteinas/racionesDeReceta(r))}g</div>`:''}
       </div>
       <div class="recipe-actions">
         <button class="btn-secondary" onclick="openEditRecipeModal('${r.id}')">Editar</button>
@@ -1095,7 +1258,7 @@ function openNewRecipeModal(){
   editingRecipeId=null; macroManual=false;
   document.getElementById('recipe-modal-title').textContent='Nueva receta';
   document.getElementById('f-id').value='';
-  ['f-nombre','f-tiempo','f-desc'].forEach(id=>document.getElementById(id).value='');
+  ['f-nombre','f-tiempo','f-desc','f-imagen'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('f-tipo').value='desayuno';
   document.getElementById('f-raciones').value=RACIONES_DEFECTO;
   ['f-kcal','f-prot','f-carbos','f-grasas'].forEach(id=>document.getElementById(id).value='');
@@ -1117,6 +1280,7 @@ function openEditRecipeModal(id){
   document.getElementById('f-tipo').value=r.tipo||'desayuno';
   document.getElementById('f-tiempo').value=r.tiempo||'';
   document.getElementById('f-desc').value=r.descripcion||'';
+  document.getElementById('f-imagen').value=(typeof r.imagen==='string'?r.imagen:'')||'';
   document.getElementById('f-raciones').value=racionesDeReceta(r);
   document.getElementById('f-kcal').value=r.kcal||'';
   document.getElementById('f-prot').value=r.proteinas||'';
@@ -1253,6 +1417,13 @@ function saveRecipe(){
     return;
   }
 
+  const imagen=document.getElementById('f-imagen').value.trim();
+  if(imagen&&!imagenUrlValida(imagen)){
+    alert('La dirección de la imagen no es válida. Usa una URL que empiece por http:// o https://, o una ruta como images/receta.jpg (o déjala vacía).');
+    document.getElementById('f-imagen').focus();
+    return;
+  }
+
   const ingredientes=[];
   document.querySelectorAll('#ing-container .ing-row').forEach(row=>{
     const ins=row.querySelectorAll('input[type=text]');
@@ -1288,6 +1459,7 @@ function saveRecipe(){
   };
   const etiquetas=getSelectedTags();
   if(etiquetas.length) receta.etiquetas=etiquetas;
+  if(imagen) receta.imagen=imagen;
 
   if(editingRecipeId){
     const idx=DATA.recetas.findIndex(r=>r.id===editingRecipeId);
@@ -1583,6 +1755,7 @@ function importTextRecipe(){
   document.getElementById('f-tipo').value=document.getElementById('import-tipo').value;
   document.getElementById('f-tiempo').value=document.getElementById('import-tiempo').value;
   document.getElementById('f-desc').value='';
+  document.getElementById('f-imagen').value='';
   document.getElementById('f-raciones').value=RACIONES_DEFECTO;
   setTagChecks([]);
 

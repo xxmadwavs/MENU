@@ -1262,6 +1262,13 @@ button.dc-name:hover{text-decoration-color:var(--green)}
 .est-btn.est-consumido[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
 .est-nota{font-size:.74rem;color:var(--ink-soft);margin:.7rem 1.1rem 1rem;line-height:1.4}
 .cal-est{margin-left:.25rem;font-size:.75rem}
+/* F6.5 · actividad prevista (solo referencia visual, leída del plan de F5) */
+.cal-actv{display:flex;flex-wrap:wrap;gap:.25rem;padding:.2rem .6rem 0}
+.cal-act{display:inline-flex;align-items:center;gap:.25rem;font-size:.68rem;font-weight:700;color:var(--ink-soft)}
+.cal-act i{width:8px;height:8px;border-radius:50%;background:var(--tc,var(--ink-soft));flex:none}
+.day-act-row{margin:.55rem 1.1rem 0;font-size:.8rem;color:var(--ink-soft);line-height:1.5}
+.day-act-row .cal-act{font-size:.78rem;color:var(--ink);margin-right:.5rem}
+.day-act-row small{display:block;font-size:.72rem}
 #mv-modal{z-index:210}
 #mv-modal .modal-body{padding-top:.4rem}
 #mv-modal .mh-main{flex:1;min-width:0}
@@ -1808,6 +1815,20 @@ function comEstCambiar(dia,tipo,e){
   renderCal();
   const b=document.querySelector(`.est-btn[data-est="${dia}|${tipo}"][data-e="${e}"]`); if(b) b.focus(); // el teclado no pierde el sitio
   if(!ok) showToast('⚠ No se ha podido guardar el estado en este navegador',5000);
+}
+
+/* ══════════ F6.5 · ACTIVIDAD PREVISTA, SOLO COMO REFERENCIA VISUAL ══════════
+   Lee el plan de actividad de F5 (ACT) y muestra los tipos del día. NO escribe nada ni influye en recetas, franjas, kcal,
+   proteína, objetivos ni menú: ninguna función de planificación de comidas lee esta información. Si el plan no está
+   disponible o el día no tiene actividad (o solo canceladas), no se muestra nada. */
+function calActTipos(fecha){
+  if(typeof ACT_ESTADO==='undefined'||!ACT_ESTADO.cargado) return [];
+  const vistos=new Set(), out=[];
+  actDelDia(fecha).forEach(a=>{ if(a.estado==='cancelada'&&a.tipo!=='descanso') return; if(vistos.has(a.tipo)) return; vistos.add(a.tipo); out.push(actTipo(a.tipo)); });
+  return out;
+}
+function calActChips(fecha,largo){
+  return calActTipos(fecha).map(t=>`<span class="cal-act" style="--tc:var(${t.c})"><i></i>${escAttr(largo?t.n:t.s)}</span>`).join('');
 }
 
 // Separa lo CONSUMIDO (solo lo registrado) de lo PLANIFICADO (menú). Un hueco planificado sin registro NO se da por
@@ -4371,7 +4392,7 @@ async function loadActividad(){ // nunca lanza y NO usa LOAD_ERR
   }catch(e){ const m=sbErrTxt(e); ACT_ESTADO={cargado:false,err:m,sinMigracion:medFaltaTabla(m)}; }
   if(document.getElementById('view-actividad').classList.contains('active')) renderActividad();
 }
-async function actReintentar(){ ACT_ESTADO={cargado:false,err:null,sinMigracion:false}; renderActividad(); await loadActividad(); renderActividad(); }
+async function actReintentar(){ ACT_ESTADO={cargado:false,err:null,sinMigracion:false}; renderActividad(); await loadActividad(); renderActividad(); if(typeof DATA!=='undefined'&&DATA) renderCal(); /* F6.5 */ }
 function actOrden(a,b){
   const ha=a.hora?String(a.hora).slice(0,5):'99:99', hb=b.hora?String(b.hora).slice(0,5):'99:99';
   return ha.localeCompare(hb)||String(a.creado_en||'').localeCompare(String(b.creado_en||''));
@@ -4485,7 +4506,7 @@ function actMover(n){
   renderActividad();
 }
 function actIrADia(f){ ACT_FECHA=f; ACT_VISTA='semana'; renderActividad(); }
-function actRefrescar(diario){ renderActividad(); if(diario&&typeof renderDiario==='function') renderDiario(); else if(typeof renderDashboard==='function'&&typeof DATA!=='undefined'&&DATA) renderDashboard(); }
+function actRefrescar(diario){ renderActividad(); if(diario&&typeof renderDiario==='function') renderDiario(); else if(typeof renderDashboard==='function'&&typeof DATA!=='undefined'&&DATA) renderDashboard(); if(typeof renderCal==='function'&&typeof DATA!=='undefined'&&DATA) renderCal(); /* F6.5 */ }
 
 // ── Modal de alta / edición ──
 function actNueva(f){
@@ -4857,6 +4878,7 @@ function renderCal(){
         <span class="cal-dd">${date.getDate()} ${date.toLocaleDateString('es-ES',{month:'short'})}</span>
         ${isToday?'<span class="cal-hoy">Hoy</span>':''}${hayReg?'<span class="cal-reg" title="Hay registro de lo comido ese día">✓</span>':''}
       </button>
+      ${(()=>{ const ch=calActChips(fecha,false); return ch?`<div class="cal-actv" aria-label="Actividad prevista">${ch}</div>`:''; })()}
       <div class="cal-body" onclick="selectDay('${dia}')">${filas}${calTotalHtml(cp)}</div>
     </section>`;
   }).join('');
@@ -4982,6 +5004,7 @@ function renderDayPanel(dia){
       ?`<div class="day-real-row"><span class="drr-icon">📔</span> Consumido registrado <span class="mono">${Math.round(rd.kcal)} kcal</span></div>
         <div class="day-plan-row">Planificado: ${cp.completo||!cp.n?`<span class="mono">${Math.round(rd.plan.kcal)} kcal</span>`:'total incompleto (faltan datos nutricionales)'}${rd.pendientes?` · ${rd.pendientes} planificada${rd.pendientes===1?'':'s'} sin registrar (no cuenta${rd.pendientes===1?'':'n'} como consumida${rd.pendientes===1?'':'s'})`:''}</div>`
       :(rd.plan.kcal>0?`<div class="day-plan-row">🗓️ Solo planificado: aún no hay nada registrado, así que no cuenta como consumido.${cp.completo?'':' Faltan datos nutricionales de: '+cp.faltan.map(t=>escAttr(CAL_ETQ_LARGA[t])).join(', ')+'; no se muestra un total.'}</div>`:'')}
+    ${(()=>{ const ch=calActChips(fecha,true); return ch?`<div class="day-act-row"><b>Actividad prevista:</b> ${ch}<small>Solo como referencia: no cambia tus comidas ni tus objetivos. Adáptalas tú si quieres.</small></div>`:''; })()}
     ${(rd.otros||[]).map(o=>`<div class="day-real-row"><span class="drr-icon">📔</span> Otro registro (${escAttr(o.tipo||'—')}): ${escAttr(o.estado==='no_comido'?'No consumida':(regNombre(o)))} <span class="mono">${Math.round(o.kcal||0)} kcal</span></div>`).join('')}
     <div class="pt-barra pt-dia-barra"><button type="button" class="mv-btn" onclick="plAbrir('dia',{dia:'${dia}'})">⧉ Duplicar este día</button></div>
     <div>${mealsHtml}</div>

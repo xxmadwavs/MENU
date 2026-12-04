@@ -1246,6 +1246,32 @@ button.dc-name:hover{text-decoration-color:var(--green)}
 .act-del{color:var(--clay)!important;border-color:var(--clay)!important}
 .act-dp{display:flex;gap:.5rem;align-items:center;justify-content:space-between;padding:.35rem 0;font-size:.84rem}
 .act-dp span:first-child{min-width:0;overflow-wrap:anywhere}
+/* F6.2 · intercambiar / sustituir */
+.mv-acciones{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.4rem}
+.mv-btn{min-height:36px;padding:0 .7rem;border-radius:20px;border:1.5px solid var(--line);background:var(--paper-raised);color:var(--green);font-family:'Inter',sans-serif;font-size:.74rem;font-weight:700;cursor:pointer}
+.mv-btn:hover{border-color:var(--green)}
+#mv-modal{z-index:210}
+#mv-modal .modal-body{padding-top:.4rem}
+#mv-modal .mh-main{flex:1;min-width:0}
+#mv-modal .modal-close{width:44px;height:44px;font-size:1rem}
+#mv-sub{text-transform:none;letter-spacing:0;font-size:.84rem;color:rgba(251,246,234,.85);margin-top:.3rem;overflow-wrap:anywhere}
+.mv-lista{display:flex;flex-direction:column;gap:.4rem;max-height:38vh;overflow-y:auto;padding:2px}
+.mv-opt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:.5rem .75rem;flex-shrink:0;overflow-wrap:anywhere}
+.mv-opt:disabled{opacity:.55;cursor:not-allowed;border-style:dashed}
+.pt-barra{display:flex;gap:.4rem;flex-wrap:wrap;margin:0 0 .65rem}
+.pt-dia-barra{margin:0;padding:.55rem 1.1rem;border-bottom:1px solid var(--line)}
+#pl-modal{z-index:210}
+#pl-modal .modal-body{padding-top:.4rem}
+#pl-modal .mh-main{flex:1;min-width:0}
+#pl-modal .modal-close{width:44px;height:44px;font-size:1rem}
+#pl-sub{text-transform:none;letter-spacing:0;font-size:.84rem;color:rgba(251,246,234,.85);margin-top:.3rem;overflow-wrap:anywhere}
+#pl-modal .am-opt:disabled{opacity:.45;cursor:not-allowed}
+.pt-card{border:1.5px solid var(--line);border-radius:var(--r-sm);padding:.65rem .75rem;margin-bottom:.5rem;font-size:.82rem}
+.pt-nom{font-weight:700;overflow-wrap:anywhere}
+.pt-card summary{cursor:pointer;padding:.35rem 0;color:var(--ink-soft)}
+.pt-dia{margin:.3rem 0;line-height:1.4;overflow-wrap:anywhere}
+.pt-del{color:var(--clay)}
+.mv-vacio{font-size:.82rem;color:var(--ink-soft);padding:.5rem 0}
 </style>
 </head>
 <body>
@@ -1358,6 +1384,7 @@ button.dc-name:hover{text-decoration-color:var(--green)}
       </div>
       <button id="btn-next" onclick="nextWeek()">›</button>
     </div>
+    <div class="pt-barra"><button type="button" class="mv-btn" onclick="plAbrir('semana')">⧉ Duplicar semana</button><button type="button" class="mv-btn" onclick="plAbrir('plantillas')">★ Plantillas</button></div>
     <div class="cal-grid" id="cal-grid"></div>
     <div class="day-panel" id="day-panel" style="display:none"></div>
   </div>
@@ -1430,6 +1457,24 @@ button.dc-name:hover{text-decoration-color:var(--green)}
       <div class="am-msg" id="am-msg" role="status" aria-live="polite"></div>
       <div class="am-actions"><button type="button" class="am-cancel" onclick="closeAddMenu()">Cancelar</button><button type="button" class="am-confirm" id="am-confirm" onclick="confirmAddMenu()">Añadir receta</button></div>
     </div>
+  </div>
+</div>
+<div class="modal-overlay" id="mv-modal" onclick="if(event.target===this) mvCerrar()">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mv-title">
+    <div class="modal-head">
+      <div class="mh-main"><h2 id="mv-title"></h2><div class="mh-tipo" id="mv-sub"></div></div>
+      <button class="modal-close" onclick="mvCerrar()" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="modal-body" id="mv-body"></div>
+  </div>
+</div>
+<div class="modal-overlay" id="pl-modal" onclick="if(event.target===this) plCerrar()">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pl-title">
+    <div class="modal-head">
+      <div class="mh-main"><h2 id="pl-title"></h2><div class="mh-tipo" id="pl-sub"></div></div>
+      <button class="modal-close" onclick="plCerrar()" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="modal-body" id="pl-body"></div>
   </div>
 </div>
 <div class="modal-overlay" id="act-modal" onclick="actCerrarOut(event)">
@@ -1622,6 +1667,7 @@ function getR(id){ return DATA.recetas.find(r=>r.id===id)||null; }
 // ===== MENÚ EFECTIVO = DATA.menu (data.json, solo lectura) + cambios locales de este dispositivo =====
 // Los cambios hechos desde index.html se guardan SOLO como overrides en localStorage, con el mismo concepto que
 // DATA.menu: {semana:{dia:{franja:idReceta}}}. No se copia el menú base ni se escribe en DATA.menu / data.json.
+// F6.3: el valor "" significa «franja vacía a propósito» (tapa la receta base al duplicar o aplicar una plantilla).
 // Toda la app lee el menú a través de menuEfectivoDia / menuEfectivoSemana.
 const MENU_OV_KEY='mimenu_menu_overrides_v1';
 let _menuOv=null;
@@ -1630,9 +1676,9 @@ function menuOverridesLoad(){
   let raw={};
   try{ const p=JSON.parse(localStorage.getItem(MENU_OV_KEY)||'{}'); if(p&&typeof p==='object'&&!Array.isArray(p)) raw=p; }catch(e){}
   const clean={}; // solo semanas, días y franjas que existen; ids como texto
-  SEMANAS.forEach(sem=>DIAS.forEach(dia=>TIPOS.forEach(t=>{
+  SEMANAS.forEach(sem=>DIAS.forEach(dia=>TIPOS.concat(POSTRE_TIPOS).forEach(t=>{
     const id=raw[sem]&&raw[sem][dia]&&raw[sem][dia][t];
-    if(typeof id==='string'&&id){ clean[sem]=clean[sem]||{}; clean[sem][dia]=clean[sem][dia]||{}; clean[sem][dia][t]=id; }
+    if(typeof id==='string'){ clean[sem]=clean[sem]||{}; clean[sem][dia]=clean[sem][dia]||{}; clean[sem][dia][t]=id; }
   })));
   return (_menuOv=clean);
 }
@@ -4769,7 +4815,7 @@ function mealItemHtml(tipo,dia,fecha,dm,esPostre){
   const tieneDatos=!!s && !(reg&&reg.estado==='no_comido');
   const badge=reg?`<span class="reg-badge rb-${regEsParcial(reg)?'parcial':(RB_LABEL[reg.estado]?escAttr(reg.estado):'desconocido')}">${regEtiquetaEstado(reg)}</span>`:(r?`<span class="reg-badge rb-pendiente">Planificada · sin registrar</span>`:'');
   const clickable = reg? (reg.estado!=='no_comido'&&reg.estado!=='libre') : !!r;
-  const clickId = reg ? (reg.estado==='otra_receta'?reg.receta_id:(r?r.id:null)) : (r?r.id:null);
+  const clickId = reg ? (reg.estado==='otra_receta'?reg.receta_id:(getR(reg.receta_id)?reg.receta_id:(r?r.id:null))) : (r?r.id:null);
   return `<div class="meal-item">
     <div class="meal-body" ${clickable&&clickId?`onclick="openModal('${clickId}')"`:''}>
       <div class="meal-icon mi-${esPostre?'postre':tipo}" style="${esPostre?'background:#fff;font-size:.8rem;width:28px;height:28px;':''}">${esPostre?'🍮':ICON_TIPO[tipo]}</div>
@@ -4783,6 +4829,7 @@ function mealItemHtml(tipo,dia,fecha,dm,esPostre){
           <span class="mm mm-g">G: ${Math.round(s.grasas)}g</span>
         </div>`:''}
         ${badge}
+        ${!reg&&dm[tipo]?mvAccionesHtml(dia,tipo,!!r):''}
       </div>
     </div>
     <button class="reg-edit-btn" title="Registrar lo que comiste realmente" onclick="openRgModal('${tipo}','${dia}','${fecha}')">✎</button>
@@ -4835,6 +4882,7 @@ function renderDayPanel(dia){
         <div class="day-plan-row">Planificado: ${cp.completo||!cp.n?`<span class="mono">${Math.round(rd.plan.kcal)} kcal</span>`:'total incompleto (faltan datos nutricionales)'}${rd.pendientes?` · ${rd.pendientes} planificada${rd.pendientes===1?'':'s'} sin registrar (no cuenta${rd.pendientes===1?'':'n'} como consumida${rd.pendientes===1?'':'s'})`:''}</div>`
       :(rd.plan.kcal>0?`<div class="day-plan-row">🗓️ Solo planificado: aún no hay nada registrado, así que no cuenta como consumido.${cp.completo?'':' Faltan datos nutricionales de: '+cp.faltan.map(t=>escAttr(CAL_ETQ_LARGA[t])).join(', ')+'; no se muestra un total.'}</div>`:'')}
     ${(rd.otros||[]).map(o=>`<div class="day-real-row"><span class="drr-icon">📔</span> Otro registro (${escAttr(o.tipo||'—')}): ${escAttr(o.estado==='no_comido'?'No consumida':(regNombre(o)))} <span class="mono">${Math.round(o.kcal||0)} kcal</span></div>`).join('')}
+    <div class="pt-barra pt-dia-barra"><button type="button" class="mv-btn" onclick="plAbrir('dia',{dia:'${dia}'})">⧉ Duplicar este día</button></div>
     <div>${mealsHtml}</div>
   `;
 }
@@ -4965,13 +5013,11 @@ function agruparPorCategoria(items){
   return CATEGORIAS_COMPRA.filter(c=>porCat[c.id]).map(c=>({cat:c,items:porCat[c.id]}));
 }
 
-function renderShopping(){
-  const cont=document.getElementById('shopping-container');
-  const sem=SEMANAS[shopWeek];
-  const menuSem=menuEfectivoSemana(sem);
+// Ingredientes agrupados de una semana según el menú EFECTIVO (comidas y postres)
+function compraIngredientes(sem){
   const map={};
-  Object.values(menuSem).forEach(dm=>{
-    TIPOS.forEach(t=>{
+  Object.values(menuEfectivoSemana(sem)).forEach(dm=>{
+    TIPOS.concat(POSTRE_TIPOS).forEach(t=>{
       const r=getR(dm[t]);
       if(r&&r.ingredientes) r.ingredientes.forEach(i=>{
         const key=i.nombre.toLowerCase().trim();
@@ -4980,6 +5026,12 @@ function renderShopping(){
       });
     });
   });
+  return map;
+}
+function renderShopping(){
+  const cont=document.getElementById('shopping-container');
+  const sem=SEMANAS[shopWeek];
+  const map=compraIngredientes(sem);
   const sorted=Object.values(map).sort((a,b)=>a.nombre.localeCompare(b.nombre));
   const progEl=document.getElementById('shop-progress');
   if(!sorted.length){
@@ -5286,7 +5338,7 @@ function amRefresh(){
   if(ocup){
     const rr=getR(ocup);
     msg.className='am-msg warn';
-    msg.innerHTML=`<b>Este hueco ya tiene una receta.</b>${escAttr(lugar)}: ${escAttr(rr?rr.nombre:'')}. No se ha modificado el menú. Para sustituirla utilizaremos la opción «Reemplazar receta», que implementaremos en una fase posterior.`;
+    msg.innerHTML=`<b>Este hueco ya tiene una receta.</b>${escAttr(lugar)}: ${escAttr(rr?rr.nombre:'')}. No se ha modificado el menú. Para cambiarla, abre ese día en el Calendario y usa «Sustituir» o «Intercambiar».`;
     btn.disabled=true;
   } else {
     msg.className='am-msg';
@@ -5306,6 +5358,307 @@ function confirmAddMenu(){
 function closeAddMenu(){ document.getElementById('am-modal').classList.remove('open'); amState=null; }
 function closeAddMenuOut(e){ if(e.target===document.getElementById('am-modal')) closeAddMenu(); }
 function closeModal(){document.getElementById('modal').classList.remove('open');}
+
+/* ══════════ F6.2 · INTERCAMBIAR Y SUSTITUIR COMIDAS ══════════
+   Todo se guarda en los overrides locales (MENU_OV_KEY). DATA.menu / data.json nunca se escriben. */
+let mvState=null;
+function mvCategoria(t){ return t.indexOf('postre_')===0?'postre':t; }
+function mvLugar(h){ return `${SEM_L[SEMANAS.indexOf(h.sem)]} · ${DIAS_L[h.dia]} · ${CAL_ETQ_LARGA[h.tipo]}`; }
+function mvId(h){ return menuEfectivoDia(h.sem,h.dia)[h.tipo]||null; }
+function mvFecha(h){ return getFechaDia(h.dia,SEMANAS.indexOf(h.sem)); }
+function mvRegistrado(h){ return !!REGISTRO[regKey(mvFecha(h),h.tipo)]; }
+// Una receta puede ir a otra franja si es de la misma categoría de franja, o si su propia categoría es la del destino
+function mvEncaja(r,desde,hasta){ return mvCategoria(desde)===mvCategoria(hasta)||r.tipo===mvCategoria(hasta); }
+function mvMotivoIntercambio(a,b){ // null si se puede intercambiar
+  if(a.sem===b.sem&&a.dia===b.dia&&a.tipo===b.tipo) return 'Es la comida de origen';
+  const ra=getR(mvId(a)), rb=getR(mvId(b));
+  if(!ra) return 'El origen no tiene una receta válida';
+  if(!rb) return 'Sin receta que intercambiar';
+  if(mvRegistrado(a)||mvRegistrado(b)) return 'Ya tiene un registro de lo comido';
+  if(!mvEncaja(ra,a.tipo,b.tipo)||!mvEncaja(rb,b.tipo,a.tipo)) return 'Franja no compatible';
+  if(ra.id===rb.id) return 'Es la misma receta';
+  return null;
+}
+// Escribe uno o varios huecos a la vez. Si el nuevo valor es el del menú base, el override sobra y se retira.
+function mvGuardar(cambios){
+  const ov=menuOverridesLoad(), copia=JSON.stringify(ov);
+  const semanas=[...new Set(cambios.map(c=>c.sem))];
+  const antes=semanas.map(compraIngredientes);
+  cambios.forEach(({sem,dia,tipo,id})=>{
+    const menu=DATA.menu||{}, base=((menu[sem]?menu[sem][dia]:menu[dia])||{})[tipo];
+    ov[sem]=ov[sem]||{}; ov[sem][dia]=ov[sem][dia]||{};
+    if((id||'')===(base||'')) delete ov[sem][dia][tipo]; else ov[sem][dia][tipo]=id;
+    if(!Object.keys(ov[sem][dia]).length) delete ov[sem][dia];
+    if(!Object.keys(ov[sem]).length) delete ov[sem];
+  });
+  if(!menuOverridesSave()){ _menuOv=JSON.parse(copia); return false; }
+  semanas.forEach((sem,i)=>mvRevisarCompra(SEMANAS.indexOf(sem),antes[i],compraIngredientes(sem)));
+  return true;
+}
+// «Comprado» y «Ya lo tengo» se conservan mientras sigan cubriendo lo necesario. Si de un ingrediente hace falta alguna
+// cantidad que antes no estaba (o deja de estar en la lista), su marca se retira.
+function mvRevisarCompra(idx,antes,despues){
+  const lista=shopListId(idx), caducas=new Set();
+  new Set(Object.keys(antes).concat(Object.keys(despues))).forEach(k=>{
+    if(!despues[k]){ caducas.add(k); return; }
+    const quedan=(antes[k]?antes[k].qtys:[]).map(String);
+    const cubierto=despues[k].qtys.every(q=>{ const i=quedan.indexOf(String(q)); if(i<0) return false; quedan.splice(i,1); return true; });
+    if(!cubierto) caducas.add(k);
+  });
+  [[haveLoadAll,haveSaveAll],[compradoLoadAll,compradoSaveAll]].forEach(([leer,guardar])=>{
+    const all=leer(); let cambia=false;
+    caducas.forEach(k=>{ if(all[lista]&&all[lista][k]){ delete all[lista][k]; cambia=true; } });
+    if(cambia) guardar(all);
+  });
+}
+function mvIntercambiar(a,b){
+  const motivo=mvMotivoIntercambio(a,b); if(motivo) return {ok:false,motivo};
+  const ia=mvId(a), ib=mvId(b);
+  return mvGuardar([{...a,id:ib},{...b,id:ia}])?{ok:true}:{ok:false,motivo:'No se ha podido guardar en este navegador'};
+}
+function mvSustituir(h,recId){
+  const r=getR(recId);
+  if(!r||r.tipo!==mvCategoria(h.tipo)) return {ok:false,motivo:'La receta no es de la categoría de esta franja'};
+  if(!mvId(h)||mvId(h)===recId) return {ok:false,motivo:'No hay nada que sustituir'};
+  if(mvRegistrado(h)) return {ok:false,motivo:'Esta comida ya tiene un registro de lo comido'};
+  return mvGuardar([{...h,id:recId}])?{ok:true}:{ok:false,motivo:'No se ha podido guardar en este navegador'};
+}
+function mvAccionesHtml(dia,tipo,hayReceta){
+  const b=(modo,txt)=>`<button type="button" class="mv-btn" onclick="event.stopPropagation();mvAbrir('${modo}','${dia}','${tipo}')">${txt}</button>`;
+  return `<div class="mv-acciones">${hayReceta?b('swap','⇄ Intercambiar'):''}${b('sub','↻ Sustituir')}</div>`;
+}
+function mvAbrir(modo,dia,tipo){
+  const origen={sem:getCurrentSemana(),dia,tipo};
+  mvState={modo,origen,sem:origen.sem,dia,destino:null,recId:null,q:'',error:''};
+  document.getElementById('mv-title').textContent=modo==='swap'?'Intercambiar comida':'Sustituir receta';
+  const r=getR(mvId(origen));
+  document.getElementById('mv-sub').textContent=mvLugar(origen)+' — '+(r?r.nombre:'Receta no encontrada');
+  const body=document.getElementById('mv-body');
+  body.innerHTML=(modo==='swap'
+    ?`<div class="am-sec"><div class="sec-lbl">Semana</div><div class="am-grid c4" id="mv-sem" role="group" aria-label="Semana"></div></div>
+      <div class="am-sec"><div class="sec-lbl">Día</div><div class="am-grid c4" id="mv-dia" role="group" aria-label="Día"></div></div>
+      <div class="am-sec"><div class="sec-lbl">Intercambiar con</div><div class="mv-lista" id="mv-lista"></div></div>`
+    :`<div class="am-sec"><input type="search" class="recipe-search" id="mv-q" placeholder="Buscar receta…" aria-label="Buscar receta" oninput="mvState.q=this.value;mvPintar()"><div class="mv-lista" id="mv-lista"></div></div>`)
+    +`<div class="am-msg" id="mv-msg" role="status" aria-live="polite"></div>
+      <div class="am-actions"><button type="button" class="am-cancel" onclick="mvCerrar()">Cancelar</button><button type="button" class="am-confirm" id="mv-ok" onclick="mvConfirmar()">${modo==='swap'?'Intercambiar':'Sustituir'}</button></div>`;
+  if(mvRegistrado(origen)) mvState.error='Esta comida ya tiene un registro de lo comido.';
+  mvPintar();
+  document.getElementById('mv-modal').classList.add('open');
+  document.getElementById('mv-modal').scrollTop=0;
+}
+function mvElegir(campo,v){
+  if(!mvState) return;
+  mvState[campo]=v; mvState.error='';
+  if(campo==='sem'||campo==='dia') mvState.destino=null;
+  mvPintar();
+}
+function mvNutri(r){ return calNum(r&&r.kcal)!==null&&calNum(r&&r.proteinas)!==null?`${Math.round(r.kcal)} kcal · ${Math.round(r.proteinas)} g prot.`:'Datos nutricionales incompletos'; }
+function mvOpcion(sel,disabled,onclick,titulo,nombre,nota){
+  return `<button type="button" class="am-opt mv-opt" aria-pressed="${sel}" ${disabled?'disabled':''} onclick="${onclick}"><small>${escAttr(titulo)}</small><span>${escAttr(nombre)}</span><small>${escAttr(nota)}</small></button>`;
+}
+function mvPintar(){
+  const s=mvState; if(!s) return;
+  const lista=document.getElementById('mv-lista'), msg=document.getElementById('mv-msg'), ok=document.getElementById('mv-ok');
+  const ro=getR(mvId(s.origen)); let texto='', listo=false;
+  if(s.modo==='swap'){
+    const grupo=(id,campo,valores,etq)=>{ document.getElementById(id).innerHTML=valores.map((v,i)=>`<button type="button" class="am-opt" aria-pressed="${s[campo]===v}" onclick="mvElegir('${campo}','${v}')">${etq(v,i)}</button>`).join(''); };
+    grupo('mv-sem','sem',SEMANAS,(v,i)=>SEM_L[i]);
+    grupo('mv-dia','dia',DIAS,v=>DIAS_L[v].slice(0,3));
+    const dm=menuEfectivoDia(s.sem,s.dia);
+    lista.innerHTML=CAL_FRANJAS.filter(t=>dm[t]).map(t=>{
+      const h={sem:s.sem,dia:s.dia,tipo:t}, motivo=mvMotivoIntercambio(s.origen,h), r=getR(dm[t]);
+      return mvOpcion(s.destino===t,!!motivo,`mvElegir('destino','${t}')`,CAL_ETQ_LARGA[t],r?r.nombre:'Receta no encontrada',motivo||mvNutri(r));
+    }).join('')||'<p class="mv-vacio">Ese día no tiene comidas planificadas.</p>';
+    if(s.destino){
+      const d={sem:s.sem,dia:s.dia,tipo:s.destino}, rd=getR(mvId(d));
+      listo=!mvMotivoIntercambio(s.origen,d);
+      if(listo) texto=`${mvLugar(s.origen)} pasará a «${rd.nombre}» y ${mvLugar(d)} a «${ro.nombre}».`;
+    } else texto='Elige la comida con la que intercambiar.';
+  } else {
+    const cat=mvCategoria(s.origen.tipo), actual=mvId(s.origen);
+    const todas=DATA.recetas.filter(r=>r.tipo===cat&&r.id!==actual);
+    const vis=todas.filter(r=>coincideBusqueda(r.nombre||'',s.q));
+    lista.innerHTML=vis.map(r=>mvOpcion(s.recId===r.id,mvRegistrado(s.origen),`mvElegir('recId','${escAttr(r.id)}')`,amCap(cat),r.nombre,mvNutri(r))).join('')
+      ||`<p class="mv-vacio">${todas.length?'Ninguna receta coincide con la búsqueda.':'No hay otras recetas de la categoría «'+escAttr(cat)+'».'}</p>`;
+    const n=s.recId&&getR(s.recId);
+    listo=!!n&&!mvRegistrado(s.origen);
+    texto=n?`Antes: ${ro?mvNutri(ro):'receta no encontrada'}. Después: ${mvNutri(n)}.`:`Elige una receta de la categoría «${cat}».`;
+  }
+  msg.className='am-msg'+(s.error?' warn':'');
+  msg.textContent=s.error||(texto+' El cambio afecta a esa semana del ciclo (se repite cada 4 semanas).');
+  ok.disabled=!listo;
+}
+function mvConfirmar(){
+  const s=mvState; if(!s) return;
+  const res=s.modo==='swap'?mvIntercambiar(s.origen,{sem:s.sem,dia:s.dia,tipo:s.destino}):mvSustituir(s.origen,s.recId);
+  if(!res.ok){ s.error=res.motivo+'. No se ha modificado el menú.'; mvPintar(); return; }
+  mvCerrar();
+  renderCal(); renderShopping(); renderDiario();
+  showToast(s.modo==='swap'?'✓ Comidas intercambiadas':'✓ Receta sustituida');
+}
+function mvCerrar(){ document.getElementById('mv-modal').classList.remove('open'); mvState=null; }
+
+/* ══════════ F6.3 · DUPLICAR DÍAS Y SEMANAS · PLANTILLAS ══════════
+   Duplicar y aplicar escriben en los overrides locales (ids copiados: el destino no queda enlazado al origen).
+   Las plantillas son una estructura nueva en su propia clave de localStorage; no tocan data.json ni los overrides:
+   mimenu_menu_plantillas_v1 = {version:1, plantillas:[{id, nombre, creada, dias:{dia:{franja:idReceta}}}]} */
+const PL_KEY='mimenu_menu_plantillas_v1';
+let plState=null;
+function plLeer(){ // {ok, lista}. Si lo guardado no se entiende, no se da por vacío ni se sobrescribe
+  try{
+    const txt=localStorage.getItem(PL_KEY); if(txt===null) return {ok:true,lista:[]};
+    const o=JSON.parse(txt);
+    if(!o||o.version!==1||!Array.isArray(o.plantillas)) return {ok:false,lista:[]};
+    const valida=t=>t&&/^tpl_[a-z0-9]+$/.test(t.id)&&typeof t.nombre==='string'&&t.dias&&typeof t.dias==='object';
+    if(!o.plantillas.every(valida)) return {ok:false,lista:[]};
+    return {ok:true,lista:o.plantillas};
+  }catch(e){ return {ok:false,lista:[]}; }
+}
+function plEscribir(lista){
+  try{ localStorage.setItem(PL_KEY,JSON.stringify({version:1,plantillas:lista})); return true; }
+  catch(e){ console.warn('No se pudieron guardar las plantillas:',e); return false; }
+}
+function plCopiaDia(dm){ const o={}; CAL_FRANJAS.forEach(t=>{ if(dm&&typeof dm[t]==='string'&&dm[t]) o[t]=dm[t]; }); return o; }
+function plCopiaSemana(sem){ const o={}; DIAS.forEach(d=>{ o[d]=plCopiaDia(menuEfectivoDia(sem,d)); }); return o; }
+function plNombreLibre(nombre,lista){
+  let n=nombre, i=2; while(lista.some(t=>t.nombre.toLowerCase()===n.toLowerCase())) n=nombre+' ('+(i++)+')';
+  return n;
+}
+function plNueva(nombre,dias,lista){ return {id:'tpl_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),nombre:plNombreLibre(nombre,lista),creada:new Date().toISOString(),dias}; }
+const PL_ERR_LEER='Las plantillas guardadas no se pueden leer; no se modifican para no perderlas';
+const PL_ERR_GUARDAR='No se ha podido guardar en este navegador';
+function plAnadir(nombre,dias){
+  const l=plLeer(); if(!l.ok) return {ok:false,motivo:PL_ERR_LEER};
+  const t=plNueva(nombre,dias,l.lista);
+  return plEscribir(l.lista.concat(t))?{ok:true,plantilla:t}:{ok:false,motivo:PL_ERR_GUARDAR};
+}
+function plGuardarSemana(sem,nombre){
+  nombre=String(nombre||'').trim().slice(0,60);
+  if(LOAD_ERR.datos) return {ok:false,motivo:'El menú no se ha cargado'};
+  if(!nombre) return {ok:false,motivo:'Escribe un nombre para la plantilla'};
+  const dias=plCopiaSemana(sem);
+  if(!DIAS.some(d=>Object.keys(dias[d]).length)) return {ok:false,motivo:'Esa semana no tiene comidas'};
+  return plAnadir(nombre,dias);
+}
+function plBuscar(id){ return plLeer().lista.find(t=>t.id===id)||null; }
+function plDuplicar(id){ const t=plBuscar(id); return t?plAnadir(t.nombre+' (copia)',JSON.parse(JSON.stringify(t.dias))):{ok:false,motivo:'La plantilla ya no existe'}; }
+function plEliminar(id){
+  const l=plLeer(); if(!l.ok) return {ok:false,motivo:PL_ERR_LEER};
+  return plEscribir(l.lista.filter(t=>t.id!==id))?{ok:true}:{ok:false,motivo:PL_ERR_GUARDAR};
+}
+// Calcula qué cambiaría al copiar [{sem,dia,dm}] sobre sus destinos. Las franjas con registro de lo comido no se tocan.
+function plPrevision(destinos){
+  const r={cambios:[],nuevas:0,reemplazadas:0,vaciadas:0,protegidas:[],faltan:0};
+  destinos.forEach(({sem,dia,dm})=>{
+    const nuevo=plCopiaDia(dm), actual=menuEfectivoDia(sem,dia);
+    CAL_FRANJAS.forEach(t=>{
+      const a=actual[t]||'', n=nuevo[t]||'';
+      if(a===n) return;
+      const h={sem,dia,tipo:t};
+      if(mvRegistrado(h)){ r.protegidas.push(h); return; }
+      r.cambios.push({...h,id:n});
+      if(!a) r.nuevas++; else if(!n) r.vaciadas++; else r.reemplazadas++;
+      if(n&&!getR(n)) r.faltan++;
+    });
+  });
+  return r;
+}
+function plDestinos(s){ // destinos de la operación abierta, o null si aún no está definida
+  if(s.modo==='dia'){
+    if(s.sem===s.origen.sem&&s.dia===s.origen.dia) return null;
+    return [{sem:s.sem,dia:s.dia,dm:menuEfectivoDia(s.origen.sem,s.origen.dia)}];
+  }
+  if(s.modo==='semana'){
+    if(s.sem===s.origen.sem) return null;
+    return DIAS.map(d=>({sem:s.sem,dia:d,dm:menuEfectivoDia(s.origen.sem,d)}));
+  }
+  const t=plBuscar(s.plId); if(!t) return null;
+  return DIAS.map(d=>({sem:s.sem,dia:d,dm:t.dias[d]||{}}));
+}
+function plCopiar(destinos){
+  if(LOAD_ERR.datos) return {ok:false,motivo:'El menú no se ha cargado'};
+  const p=plPrevision(destinos);
+  if(!p.cambios.length) return {ok:false,motivo:'No hay nada que cambiar'};
+  return mvGuardar(p.cambios)?{ok:true,prevision:p}:{ok:false,motivo:PL_ERR_GUARDAR};
+}
+
+// ── Interfaz ──
+function plAbrir(modo,extra){
+  if(LOAD_ERR.datos){ showToast('El menú no se ha cargado: no se puede copiar ni guardar.',5000); return; }
+  const sem=getCurrentSemana();
+  const origen=Object.assign({sem,dia:selectedDay||'lunes'},extra||{});
+  plState={modo,origen,sem:SEMANAS[(SEMANAS.indexOf(sem)+(modo==='semana'?1:0))%4],dia:origen.dia,plId:null,msg:'',nombre:''};
+  if(modo==='dia') plState.sem=sem;
+  plPintar();
+  document.getElementById('pl-modal').classList.add('open');
+  document.getElementById('pl-modal').scrollTop=0;
+}
+function plElegir(campo,v){ if(!plState) return; plState[campo]=v; plState.msg=''; plPintar(); }
+function plGrupo(campo,valores,etq,off){
+  return `<div class="am-grid c4" role="group">${valores.map((v,i)=>`<button type="button" class="am-opt" aria-pressed="${plState[campo]===v}" ${off&&off(v)?'disabled':''} onclick="plElegir('${campo}','${v}')">${etq(v,i)}</button>`).join('')}</div>`;
+}
+function plResumen(p){
+  const n=(x,uno,varios)=>x+' '+(x===1?uno:varios);
+  if(!p.cambios.length&&!p.protegidas.length) return 'El destino ya tiene esa misma planificación.';
+  const partes=[n(p.nuevas,'franja se rellena','franjas se rellenan'),n(p.reemplazadas,'se reemplaza','se reemplazan'),n(p.vaciadas,'queda vacía','quedan vacías')];
+  let t=partes.join(' · ')+'.';
+  if(p.protegidas.length) t+=' Se conservan sin cambios por tener registro: '+p.protegidas.map(mvLugar).join('; ')+'.';
+  if(p.faltan) t+=' Aviso: '+n(p.faltan,'receta copiada ya no existe','recetas copiadas ya no existen')+'.';
+  return t;
+}
+function plDetalle(t){
+  return DIAS.map(d=>{
+    const dm=t.dias[d]||{}, f=CAL_FRANJAS.filter(x=>dm[x]);
+    return `<div class="pt-dia"><b>${DIAS_L[d]}</b>${f.length?f.map(x=>{ const r=getR(dm[x]); return `<div>${CAL_ETQ_LARGA[x]}: ${escAttr(r?r.nombre:'Receta no encontrada')}</div>`; }).join(''):'<div>Sin comidas</div>'}</div>`;
+  }).join('');
+}
+function plPintar(){
+  const s=plState; if(!s) return;
+  const titulo={dia:'Duplicar día',semana:'Duplicar semana',plantillas:'Plantillas de menú',aplicar:'Aplicar plantilla'}[s.modo];
+  const t=s.modo==='aplicar'?plBuscar(s.plId):null;
+  document.getElementById('pl-title').textContent=titulo;
+  document.getElementById('pl-sub').textContent=s.modo==='dia'?`Origen: ${SEM_L[SEMANAS.indexOf(s.origen.sem)]} · ${DIAS_L[s.origen.dia]}`
+    :s.modo==='semana'?`Origen: ${SEM_L[SEMANAS.indexOf(s.origen.sem)]}`:(t?t.nombre:'');
+  const msg=s.msg?`<div class="am-msg warn" role="status">${escAttr(s.msg)}</div>`:'';
+  const body=document.getElementById('pl-body');
+  if(s.modo==='plantillas'){
+    const l=plLeer(), sem=getCurrentSemana();
+    body.innerHTML=`<div class="am-sec"><div class="sec-lbl">Guardar ${SEM_L[SEMANAS.indexOf(sem)]} como plantilla</div>
+        <input type="text" class="recipe-search" id="pl-nombre" maxlength="60" placeholder="Nombre de la plantilla" aria-label="Nombre de la plantilla" value="${escAttr(s.nombre)}" oninput="plState.nombre=this.value">
+        <button type="button" class="btn-add-menu" onclick="plAccionGuardar()">Guardar plantilla</button></div>${msg}
+      <div class="am-sec"><div class="sec-lbl">Guardadas</div>${!l.ok?`<div class="am-msg warn">${PL_ERR_LEER}.</div>`:!l.lista.length?'<p class="mv-vacio">Todavía no hay plantillas.</p>':l.lista.map(p=>{
+        const n=DIAS.reduce((a,d)=>a+Object.keys(p.dias[d]||{}).length,0);
+        return `<div class="pt-card"><div class="pt-nom">${escAttr(p.nombre)}</div><details><summary>${n} comida${n===1?'':'s'} · ver contenido</summary>${plDetalle(p)}</details>
+          <div class="mv-acciones"><button type="button" class="mv-btn" onclick="plAccionAplicar('${p.id}')">Aplicar</button><button type="button" class="mv-btn" onclick="plAccionDuplicar('${p.id}')">Duplicar</button><button type="button" class="mv-btn pt-del" onclick="plAccionEliminar('${p.id}')">Eliminar</button></div></div>`;
+      }).join('')}</div>`;
+    return;
+  }
+  const destinos=plDestinos(s), p=destinos&&plPrevision(destinos);
+  body.innerHTML=`<div class="am-sec"><div class="sec-lbl">Semana de destino</div>${plGrupo('sem',SEMANAS,(v,i)=>SEM_L[i],v=>s.modo==='semana'&&v===s.origen.sem)}</div>
+    ${s.modo==='dia'?`<div class="am-sec"><div class="sec-lbl">Día de destino</div>${plGrupo('dia',DIAS,v=>DIAS_L[v].slice(0,3),v=>s.sem===s.origen.sem&&v===s.origen.dia)}</div>`:''}
+    <div class="am-msg ${p&&(p.reemplazadas||p.vaciadas||p.protegidas.length)?'warn':''}" role="status">${escAttr(p?plResumen(p):'Elige un destino distinto del origen.')} El cambio se repite cada 4 semanas.</div>${msg}
+    <div class="am-actions"><button type="button" class="am-cancel" onclick="${s.modo==='aplicar'?"plElegir('modo','plantillas')":'plCerrar()'}">${s.modo==='aplicar'?'Volver':'Cancelar'}</button><button type="button" class="am-confirm" id="pl-ok" onclick="plConfirmar()" ${p&&p.cambios.length?'':'disabled'}>${s.modo==='aplicar'?'Aplicar':'Duplicar'}</button></div>`;
+}
+function plAccionGuardar(){
+  const r=plGuardarSemana(getCurrentSemana(),plState.nombre);
+  if(!r.ok){ plElegir('msg',r.motivo+'.'); return; }
+  plState.nombre=''; plElegir('msg',''); showToast('✓ Plantilla guardada: '+r.plantilla.nombre);
+}
+function plAccionAplicar(id){ plState.plId=id; plState.sem=getCurrentSemana(); plElegir('modo','aplicar'); }
+function plAccionDuplicar(id){ const r=plDuplicar(id); plElegir('msg',r.ok?'':r.motivo+'.'); if(r.ok) showToast('✓ Plantilla duplicada'); }
+function plAccionEliminar(id){
+  const t=plBuscar(id); if(!t) return;
+  if(!confirm('¿Eliminar la plantilla «'+t.nombre+'»? No se puede deshacer. Las semanas donde la aplicaste no cambian.')) return;
+  const r=plEliminar(id); plElegir('msg',r.ok?'':r.motivo+'.'); if(r.ok) showToast('Plantilla eliminada');
+}
+function plConfirmar(){
+  const s=plState, d=s&&plDestinos(s); if(!d) return;
+  const r=plCopiar(d);
+  if(!r.ok){ plElegir('msg',r.motivo+'.'); return; }
+  plCerrar(); renderCal(); renderShopping(); renderDiario();
+  showToast(s.modo==='aplicar'?'✓ Plantilla aplicada':(s.modo==='dia'?'✓ Día duplicado':'✓ Semana duplicada'));
+}
+function plCerrar(){ document.getElementById('pl-modal').classList.remove('open'); plState=null; }
 
 /* ══════════ REGISTRO REAL (lo que de verdad has comido) ══════════ */
 
@@ -5417,8 +5770,8 @@ function rgHayCambios(){ return !!rgState&&rgState.snap!==rgSnapshot(); }
 
 function openRgModal(tipo,dia,fecha,regCopia){ // regCopia: registro de origen (copia independiente) para abrir una COPIA en un destino libre
   const dm=getMenuDia(dia);
-  const planR=getR(dm[tipo]);
   const reg=regCopia||REGISTRO[regKey(fecha,tipo)];
+  const planR=(!regCopia&&reg&&reg.estado==='como_plan'&&getR(reg.receta_id))||getR(dm[tipo]);
   const esPostre=tipo.indexOf('postre_')===0;
 
   rgState={tipo,dia,fecha,esPostre,planR,fuente:null,ingredientes:[],extras:[],
@@ -6532,7 +6885,7 @@ function dashSlotInfo(f,dm,t){
   const s=reg?{kcal:reg.kcal,proteinas:reg.proteinas,carbos:reg.carbos,grasas:reg.grasas}:r;
   const macros=(s&&!(reg&&reg.estado==='no_comido'))?s:null;
   let recId=null;
-  if(reg){ if(reg.estado==='otra_receta') recId=reg.receta_id; else if(reg.estado==='como_plan') recId=r?r.id:null; }
+  if(reg){ if(reg.estado==='otra_receta') recId=reg.receta_id; else if(reg.estado==='como_plan') recId=getR(reg.receta_id)?reg.receta_id:(r?r.id:null); }
   else recId=r.id;
   if(recId&&!getR(recId)) recId=null;
   return {reg,nombre,macros,recId};

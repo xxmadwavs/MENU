@@ -13859,6 +13859,198 @@
         "Añade orégano, pimienta y albahaca.",
         "Sirve templado."
       ]
+    },
+    {
+      "id": "r1796481813836hrj5",
+      "nombre": "Quesadillas de pavo y mozzarella",
+      "tipo": "desayuno",
+      "tiempo": "10",
+      "descripcion": "Incluye el plátano opcional para acompañar: sin él bajan unas 89 kcal.",
+      "kcal": 473.7,
+      "proteinas": 27.9,
+      "carbos": 59.1,
+      "grasas": 13.4,
+      "ingredientes": [
+        {
+          "nombre": "Tortilla harina de trigo integral",
+          "cantidad": "85g (2 pequeñas)",
+          "kcal": 244.8,
+          "proteinas": 7.8,
+          "carbos": 35.7,
+          "grasas": 6.2
+        },
+        {
+          "nombre": "Pavo 93%",
+          "cantidad": "50g",
+          "kcal": 52.0,
+          "proteinas": 11.5,
+          "carbos": 0.3,
+          "grasas": 0.6
+        },
+        {
+          "nombre": "Mozzarella",
+          "cantidad": "30g",
+          "kcal": 87.9,
+          "proteinas": 7.5,
+          "carbos": 0.3,
+          "grasas": 6.3
+        },
+        {
+          "nombre": "Oregano seco",
+          "cantidad": "",
+          "kcal": 0,
+          "proteinas": 0,
+          "carbos": 0,
+          "grasas": 0
+        },
+        {
+          "nombre": "Pimienta negra molida",
+          "cantidad": "",
+          "kcal": 0,
+          "proteinas": 0,
+          "carbos": 0,
+          "grasas": 0
+        },
+        {
+          "nombre": "Plátano",
+          "cantidad": "100g (1 mediano, opcional)",
+          "kcal": 89.0,
+          "proteinas": 1.1,
+          "carbos": 22.8,
+          "grasas": 0.3
+        }
+      ],
+      "pasos": [
+        "Reparte el pavo y la mozzarella sobre una tortilla, añade especias y cubre con la otra.",
+        "Tuesta en una sartén hasta que el queso se funda.",
+        "Corta en triángulos."
+      ],
+      "raciones": 1
+    },
+    {
+      "id": "r1796481813846h4lu",
+      "nombre": "Tostadas de pavo y queso fresco",
+      "tipo": "desayuno",
+      "tiempo": "5",
+      "descripcion": "",
+      "kcal": 306.6,
+      "proteinas": 28.8,
+      "carbos": 34.7,
+      "grasas": 4.8,
+      "ingredientes": [
+        {
+          "nombre": "Pan molde integral",
+          "cantidad": "80g",
+          "kcal": 195.2,
+          "proteinas": 8.2,
+          "carbos": 32.9,
+          "grasas": 2.3
+        },
+        {
+          "nombre": "Pavo 93%",
+          "cantidad": "60g",
+          "kcal": 62.4,
+          "proteinas": 13.8,
+          "carbos": 0.3,
+          "grasas": 0.7
+        },
+        {
+          "nombre": "Queso fresco",
+          "cantidad": "50g",
+          "kcal": 49.0,
+          "proteinas": 6.8,
+          "carbos": 1.5,
+          "grasas": 1.8
+        },
+        {
+          "nombre": "Tomate triturado",
+          "cantidad": "",
+          "kcal": 0,
+          "proteinas": 0,
+          "carbos": 0,
+          "grasas": 0
+        },
+        {
+          "nombre": "Aceite",
+          "cantidad": "unas gotas",
+          "kcal": 0,
+          "proteinas": 0,
+          "carbos": 0,
+          "grasas": 0
+        }
+      ],
+      "pasos": [
+        "Tuesta el pan.",
+        "Añade tomate, unas gotas de aceite, queso fresco y pavo."
+      ],
+      "raciones": 1
+    },
+    {
+      "id": "r1796481813856qbvd",
+      "nombre": "Tortitas de avena y plátano",
+      "tipo": "desayuno",
+      "tiempo": "12",
+      "descripcion": "Tiempo indicado: 10-12 minutos. Se pueden acompañar con fruta o chocolate.",
+      "kcal": 350.7,
+      "proteinas": 15.4,
+      "carbos": 49.8,
+      "grasas": 10.3,
+      "ingredientes": [
+        {
+          "nombre": "Plátano",
+          "cantidad": "100g (1 mediano)",
+          "kcal": 89.0,
+          "proteinas": 1.1,
+          "carbos": 22.8,
+          "grasas": 0.3
+        },
+        {
+          "nombre": "Huevo",
+          "cantidad": "58g (1 huevo)",
+          "kcal": 89.9,
+          "proteinas": 7.5,
+          "carbos": 0.6,
+          "grasas": 6.4
+        },
+        {
+          "nombre": "Copos de avena",
+          "cantidad": "40g",
+          "kcal": 148.8,
+          "proteinas": 5.2,
+          "carbos": 24.0,
+          "grasas": 2.8
+        },
+        {
+          "nombre": "Leche semi",
+          "cantidad": "50ml",
+          "kcal": 23.0,
+          "proteinas": 1.6,
+          "carbos": 2.4,
+          "grasas": 0.8
+        },
+        {
+          "nombre": "Canela molida",
+          "cantidad": "",
+          "kcal": 0,
+          "proteinas": 0,
+          "carbos": 0,
+          "grasas": 0
+        },
+        {
+          "nombre": "Aceite",
+          "cantidad": "un poco",
+          "kcal": 0,
+          "proteinas": 0,
+          "carbos": 0,
+          "grasas": 0
+        }
+      ],
+      "pasos": [
+        "Tritura todos los ingredientes.",
+        "Cocina pequeñas tortitas en una sartén antiadherente, aproximadamente 2 minutos por lado.",
+        "Puedes acompañarlas con fruta o chocolate."
+      ],
+      "raciones": 1
     }
   ],
   "menu": {
@@ -14062,7 +14254,7 @@
         "snack": null
       },
       "sabado": {
-        "desayuno": "r1795162988864h5av",
+        "desayuno": "r1796481813856qbvd",
         "comida": "r1795162988865q5ig",
         "postre_comida": null,
         "cena": "r1795162988866m35r",
@@ -14088,7 +14280,7 @@
         "snack": null
       },
       "martes": {
-        "desayuno": "r1795163213844hh7p",
+        "desayuno": "r1796481813846h4lu",
         "comida": "r1795163213845ce7v",
         "postre_comida": null,
         "cena": "r17951632138461295",
@@ -14104,7 +14296,7 @@
         "snack": null
       },
       "jueves": {
-        "desayuno": "r1795163213850dj2o",
+        "desayuno": "r1796481813836hrj5",
         "comida": "r1795163213851nlet",
         "postre_comida": null,
         "cena": "r179516321385257cn",
@@ -14112,7 +14304,7 @@
         "snack": null
       },
       "viernes": {
-        "desayuno": "r1795163213853ctx0",
+        "desayuno": "r1796481813846h4lu",
         "comida": "r1795163213854xbi2",
         "postre_comida": null,
         "cena": "r17951632138555cgl",

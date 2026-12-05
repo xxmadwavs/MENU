@@ -283,6 +283,75 @@ header h1{font-size:1.28rem;font-weight:600;color:#fbf6ea;letter-spacing:.01em;l
 .recipe-card.is-fav{border-left-color:var(--berry)}
 .recipe-card:hover{border-color:var(--line);box-shadow:var(--shadow-lg);transform:translateY(-1px)}
 .recipe-card:focus-visible{outline:3px solid var(--green-light);outline-offset:2px;border-color:var(--green)}
+/* FICHA DE RECETA (F7.3) */
+.fc-img{position:relative;height:190px;border-radius:var(--r-sm);overflow:hidden;background:var(--line);margin-bottom:1rem}
+.fc-img img{width:100%;height:100%;object-fit:cover;display:block}
+.fc-desc,.fc-obs{white-space:pre-line;overflow-wrap:anywhere}
+.fc-obs{font-size:.9rem;color:var(--ink);line-height:1.6;margin:.2rem 0 0}
+.fc-sub{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);margin:.9rem 0 .2rem}
+.fc-sub:first-child{margin-top:0}
+.fc-nd{font-size:.85rem;color:var(--ink-soft);font-style:italic}
+.ing-qty:empty::before{content:'No especificada';font-style:italic;font-weight:400;font-size:.76rem;opacity:.75}
+.fc-more{margin-top:1.5rem;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--paper)}
+.fc-more>summary{cursor:pointer;padding:.7rem .9rem;font-size:.8rem;font-weight:700;color:var(--green-deep);list-style:none;min-height:44px;display:flex;align-items:center}
+.fc-more>summary::-webkit-details-marker{display:none}
+.fc-more>summary::before{content:'▸';margin-right:.5rem;transition:transform .15s}
+.fc-more[open]>summary::before{transform:rotate(90deg)}
+.fc-more-body{padding:0 .9rem .9rem;overflow-x:auto}
+.fc-tbl{width:100%;border-collapse:collapse;font-size:.72rem}
+.fc-tbl th,.fc-tbl td{padding:.35rem .25rem;text-align:right;border-bottom:1px solid var(--line);font-family:'IBM Plex Mono',monospace}
+.fc-tbl th:first-child,.fc-tbl td:first-child{text-align:left;font-family:'Inter',sans-serif;overflow-wrap:anywhere}
+.fc-tbl th{font-size:.64rem;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-soft)}
+.fc-tbl tfoot td{font-weight:700;border-bottom:none}
+.fc-cap{font-size:.72rem;color:var(--ink-soft);margin:.2rem 0 .6rem;line-height:1.4}
+.mh-chip.mh-p{border-style:dashed}
+.pt-chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.6rem}
+.pt-chip{display:inline-flex;align-items:center;gap:.4rem;min-height:36px;padding:0 .4rem 0 .8rem;border-radius:999px;background:var(--green-light);border:1.5px solid var(--green);color:var(--green-deep);font-size:.8rem;font-weight:600;overflow-wrap:anywhere}
+.pt-chip button{width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.55);color:var(--green-deep);font-size:.85rem;cursor:pointer;line-height:1}
+.pt-chip button:hover{background:#fff}
+.pt-add{display:flex;gap:.5rem}
+.pt-add .rf-in{flex:1}
+.pt-btn{min-height:40px;padding:0 1rem;border-radius:var(--r-sm);border:0;background:var(--green);color:#fbf6ea;font-family:inherit;font-size:.82rem;font-weight:700;cursor:pointer}
+.pt-btn:hover{background:var(--green-deep)}
+.pt-sug{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.55rem}
+.pt-sug:empty{display:none}
+.pt-sug .rf-chip{min-height:34px;font-size:.76rem;font-weight:600;border-style:dashed}
+/* FILTROS AVANZADOS DE RECETAS */
+.rf-bar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:0 0 .75rem}
+.rf-toggle,.rf-chip,.rf-clear{min-height:40px;padding:0 .9rem;border-radius:999px;border:1.5px solid var(--line);background:var(--paper-raised);color:var(--ink);font-family:inherit;font-size:.8rem;font-weight:700;cursor:pointer;white-space:nowrap;transition:all .15s}
+.rf-toggle:hover,.rf-chip:hover{border-color:var(--green)}
+.rf-toggle[aria-expanded="true"]{border-color:var(--green);background:var(--green-light);color:var(--green-deep)}
+.rf-chip[aria-pressed="true"]{background:var(--green-light);border-color:var(--green);color:var(--green-deep)}
+.rf-chip.rf-sel{padding-right:.7rem}
+.rf-clear{border:1.5px dashed var(--gold-deep);background:var(--gold-light);color:var(--gold-deep)}
+.rf-clear:hover{background:var(--gold);color:#fff}
+.rf-clear[hidden],.rf-badge[hidden],.rf-panel[hidden]{display:none}
+.rf-badge{display:inline-block;min-width:18px;padding:0 5px;margin-left:5px;border-radius:9px;background:var(--green);color:#fbf6ea;font-size:.68rem;line-height:18px;text-align:center}
+.rf-toggle:focus-visible,.rf-chip:focus-visible,.rf-clear:focus-visible,.rf-linkbtn:focus-visible{outline:3px solid var(--green-light);outline-offset:2px}
+.rf-panel{background:var(--paper-raised);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:1rem;margin:0 0 1rem}
+.rf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem}
+.rf-field{display:flex;flex-direction:column;gap:.4rem;min-width:0}
+.rf-wide{grid-column:1/-1}
+.rf-field>label,.rf-lbl{font-size:.72rem;font-weight:700;color:var(--ink);letter-spacing:.02em}
+.rf-inline{display:flex;align-items:center;gap:.4rem;font-size:.78rem;color:var(--ink-soft)}
+.rf-in{width:100%;min-width:0;min-height:40px;padding:.4rem .7rem;font-size:.85rem;background:var(--paper);border:1.5px solid var(--line);border-radius:var(--r-sm);color:var(--ink);font-family:'Inter',sans-serif;box-shadow:inset 0 1px 3px rgba(38,43,31,.05)}
+.rf-in:focus{outline:none;border-color:var(--green);box-shadow:inset 0 1px 3px rgba(38,43,31,.05),0 0 0 3px var(--green-light)}
+.rf-chips{display:flex;flex-wrap:wrap;gap:.4rem}
+.rf-hint{font-size:.72rem;color:var(--ink-soft);line-height:1.4}
+.rf-check{display:flex;align-items:flex-start;gap:.5rem;font-size:.8rem;color:var(--ink);cursor:pointer;line-height:1.35}
+.rf-check input{width:18px;height:18px;margin:1px 0 0;accent-color:var(--green);flex-shrink:0}
+.rf-sug{display:flex;flex-wrap:wrap;gap:.35rem}
+.rf-sug .rf-chip{font-weight:600;min-height:34px;font-size:.76rem;border-style:dashed}
+.rf-sug-lbl{width:100%;font-size:.68rem;color:var(--ink-soft)}
+.rf-sep{border:0;border-top:1px dashed var(--line);margin:.2rem 0}
+.rf-note{font-size:.76rem;color:var(--ink-soft);line-height:1.5;margin:0 0 .7rem 2px}
+.rf-note:empty{display:none}
+.rf-note p{margin:0 0 .25rem}
+.rf-linkbtn{border:0;background:none;padding:0;color:var(--green-deep);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+.rc-falta{font-size:.72rem;font-weight:600;color:var(--clay,#a24b34);line-height:1.35}
+.rc-falta.ok{color:#3f5c2c}
+.rc-sd{font-size:.68rem;font-weight:700;color:var(--gold-deep);background:var(--gold-light);padding:2px 8px;border-radius:20px;align-self:flex-start}
+.empty-state .rf-clear{margin-top:.6rem}
 /* Miniatura: foto de la receta o, si no hay (o falla), un espacio alternativo con el color y el icono del tipo */
 .rc-media{position:relative;flex:0 0 92px;width:92px;height:92px;border-radius:var(--r-sm);overflow:hidden;background:var(--gold-light);display:flex;align-items:center;justify-content:center}
 .rc-media.t-comida{background:var(--sage-light)}
@@ -1433,6 +1502,68 @@ button.dc-name:hover{text-decoration-color:var(--green)}
 
 <div id="view-recetas" class="view">
   <input type="search" id="recipe-search" class="recipe-search" placeholder="Buscar receta por nombre…" oninput="renderRecipes(recipeFilter)">
+  <div class="rf-bar">
+    <button type="button" class="rf-toggle" id="rf-toggle" aria-expanded="false" aria-controls="rf-panel" onclick="rfTogglePanel()">⚙️ Filtros<span class="rf-badge" id="rf-badge" hidden></span></button>
+    <button type="button" class="rf-chip" id="rf-fav" aria-pressed="false" onclick="rfToggle('fav')">♥ Favoritas</button>
+    <button type="button" class="rf-clear" id="rf-clear" onclick="rfLimpiar()" hidden>✕ Limpiar filtros</button>
+  </div>
+  <div class="rf-panel" id="rf-panel" hidden>
+    <div class="rf-grid">
+      <div class="rf-field">
+        <label for="rf-pro">Proteína por ración (mínimo)</label>
+        <div class="rf-inline"><input class="rf-in" id="rf-pro" type="number" inputmode="numeric" min="0" step="1" placeholder="p. ej. 30" oninput="rfCambio()"><span>g</span></div>
+        <div class="rf-hint" id="rf-h-pro"></div>
+      </div>
+      <div class="rf-field">
+        <label for="rf-kmin">Calorías por ración</label>
+        <div class="rf-inline"><input class="rf-in" id="rf-kmin" type="number" inputmode="numeric" min="0" step="1" placeholder="desde" aria-label="Calorías mínimas por ración" oninput="rfCambio()"><span>–</span><input class="rf-in" id="rf-kmax" type="number" inputmode="numeric" min="0" step="1" placeholder="hasta" aria-label="Calorías máximas por ración" oninput="rfCambio()"><span>kcal</span></div>
+      </div>
+      <div class="rf-field">
+        <label for="rf-tmax">Tiempo de preparación</label>
+        <select class="rf-in" id="rf-tmax" onchange="rfCambio()">
+          <option value="">Cualquiera</option>
+          <option value="15">Hasta 15 min</option>
+          <option value="30">Hasta 30 min</option>
+          <option value="45">Hasta 45 min</option>
+          <option value="60">Hasta 60 min</option>
+          <option value="gt60">Más de 60 min</option>
+        </select>
+        <div class="rf-hint" id="rf-h-tiempo"></div>
+      </div>
+      <div class="rf-field rf-wide">
+        <span class="rf-lbl">Organización</span>
+        <div class="rf-chips">
+          <button type="button" class="rf-chip" id="rf-cong" aria-pressed="false" onclick="rfToggle('cong')">❄️ Congelable</button>
+          <button type="button" class="rf-chip" id="rf-taper" aria-pressed="false" onclick="rfToggle('taper')">🥡 Táper</button>
+        </div>
+        <div class="rf-hint" id="rf-h-org"></div>
+      </div>
+      <div class="rf-field rf-wide">
+        <span class="rf-lbl">Tipo de carne</span>
+        <div class="rf-chips" id="rf-carnes"></div>
+        <div class="rf-hint" id="rf-h-carne"></div>
+      </div>
+      <div class="rf-field rf-wide">
+        <span class="rf-lbl">Mis etiquetas</span>
+        <div class="rf-chips" id="rf-mis"></div>
+        <div class="rf-hint" id="rf-h-mis"></div>
+      </div>
+      <div class="rf-field rf-wide">
+        <hr class="rf-sep">
+        <label class="rf-check"><input type="checkbox" id="rf-ing-on" onchange="rfCambio()"><span><b>Usar mis ingredientes disponibles</b></span></label>
+        <input class="rf-in" type="search" id="rf-ing-q" placeholder="Busca un ingrediente que tengas en casa…" autocomplete="off" aria-label="Buscar un ingrediente disponible" oninput="rfIngSug()" onkeydown="rfIngKey(event)">
+        <div class="rf-sug" id="rf-ing-sug"></div>
+        <div class="rf-chips" id="rf-ing-sel"></div>
+        <div class="rf-inline"><label for="rf-faltan">Me pueden faltar</label>
+          <select class="rf-in" id="rf-faltan" style="width:auto" onchange="rfCambio()">
+            <option value="0">ningún ingrediente</option><option value="1">hasta 1</option><option value="2">hasta 2</option><option value="3">hasta 3</option>
+          </select>
+        </div>
+        <div class="rf-hint">Se comparan los nombres de los ingredientes de cada receta con los que añades (sin mayúsculas ni acentos, y sin el texto entre paréntesis). Los marcados «(opcional)» no cuentan. La lista se guarda en este dispositivo.</div>
+      </div>
+      <label class="rf-check rf-wide"><input type="checkbox" id="rf-sd" onchange="rfCambio()"><span>Incluir también las recetas a las que les falta un dato (tiempo, etiquetas o tipo de carne) en los filtros que no pueden evaluarlas</span></label>
+    </div>
+  </div>
   <div class="sub-tabs">
     <button class="sub-tab active" onclick="filterR('desayuno',this)">Desayuno</button>
     <button class="sub-tab" onclick="filterR('comida',this)">Comida</button>
@@ -1441,6 +1572,7 @@ button.dc-name:hover{text-decoration-color:var(--green)}
     <button class="sub-tab" onclick="filterR('todas',this)">Todas</button>
   </div>
   <div class="recipe-count" id="recipe-count"></div>
+  <div class="rf-note" id="rf-note" aria-live="polite"></div>
   <div id="recipes-container" class="recipes-grid"></div>
 </div>
 
@@ -5043,16 +5175,198 @@ function filterR(tipo,btn){
 
 function renderRecipes(tipo){
   const cont=document.getElementById('recipes-container');
+  rfRead();
   const q=(document.getElementById('recipe-search').value||'').toLowerCase().trim();
-  let list=tipo==='todas'?DATA.recetas:DATA.recetas.filter(r=>r.tipo===tipo);
-  if(q) list=list.filter(r=>(r.nombre||'').toLowerCase().includes(q));
-  document.getElementById('recipe-count').textContent=list.length===1?'1 receta':`${list.length} recetas`;
-  if(!list.length){
-    cont.innerHTML=`<div class="empty-state"><div class="ei">🌱</div><p>${q?'Ninguna receta coincide con tu búsqueda.':'Todavía no hay recetas guardadas de este tipo. Añádelas desde el panel de administración.'}</p></div>`;
+  const favs=favoritasSet();
+  const base=DATA.recetas.filter(r=>(!q||(r.nombre||'').toLowerCase().includes(q))&&(!RF.fav||favs.has(r.id)));
+  const ev=base.map(r=>({r,e:rfEval(r)}));
+  const vis=ev.filter(x=>x.e.hard&&(RF.sd||!x.e.soft.length));
+  const enTab=x=>tipo==='todas'||x.r.tipo===tipo;
+  const lista=vis.filter(enTab);
+  const otras=vis.length-lista.length;                                   // coinciden, pero en otra categoría
+  const extra=RF.sd?[]:ev.filter(x=>x.e.hard&&x.e.soft.length&&enTab(x)); // no se pueden evaluar por falta de dato
+  if(rfIngActivo()) lista.sort((a,b)=>a.e.faltan.length-b.e.faltan.length);
+  const nAct=rfContarActivos(q);
+  document.getElementById('recipe-count').textContent=(lista.length===1?'1 receta':`${lista.length} recetas`)+(nAct?` · Filtros activos: ${nAct}`:'');
+  rfSyncUI(nAct,q);
+  // Avisos: nada se oculta en silencio
+  const plural=(n,s,p)=>n===1?s:p, partes=[];
+  if(extra.length){
+    const labs=[...new Set(extra.flatMap(x=>x.e.soft))].join(', ');
+    partes.push(`<p><b>${extra.length}</b> ${plural(extra.length,'receta más no se puede evaluar','recetas más no se pueden evaluar')} por falta de dato (${labs}), así que no ${plural(extra.length,'aparece','aparecen')}. <button type="button" class="rf-linkbtn" onclick="rfIncluirSinDato()">Incluir ${plural(extra.length,'la','las')}</button></p>`);
+  }
+  const nSd=lista.filter(x=>x.e.soft.length).length;
+  if(RF.sd&&nSd) partes.push(`<p>Se ${plural(nSd,'incluye','incluyen')} ${nSd} ${plural(nSd,'receta','recetas')} con datos que faltan: ${plural(nSd,'lleva','llevan')} la marca «Sin dato».</p>`);
+  if(otras>0&&tipo!=='todas') partes.push(`<p>También ${plural(otras,'coincide','coinciden')} ${otras} ${plural(otras,'receta','recetas')} en otras categorías. <button type="button" class="rf-linkbtn" onclick="rfVerTodas()">Ver todas las categorías</button></p>`);
+  if(RF.kmin!==null&&RF.kmax!==null&&RF.kmin>RF.kmax) partes.push('<p>El mínimo de calorías es mayor que el máximo: no puede coincidir ninguna receta.</p>');
+  if(RF.ing&&!rfIng.length) partes.push('<p>Añade los ingredientes que tienes para usar este filtro.</p>');
+  document.getElementById('rf-note').innerHTML=partes.join('');
+  if(!lista.length){
+    const soloBusq=nAct===1&&q;
+    const msg=!nAct?'Todavía no hay recetas guardadas de este tipo. Añádelas desde el panel de administración.'
+      :soloBusq?'Ninguna receta coincide con tu búsqueda.'
+      :'Ninguna receta cumple todos los filtros a la vez.';
+    cont.innerHTML=`<div class="empty-state"><div class="ei">🌱</div><p>${msg}</p>${nAct?'<button type="button" class="rf-clear" onclick="rfLimpiar()">✕ Limpiar filtros</button>':''}</div>`;
     return;
   }
-  const favs=favoritasSet();
-  cont.innerHTML=list.map(r=>rcTarjetaHtml(r,favs.has(r.id))).join('');
+  cont.innerHTML=lista.map(x=>rcTarjetaHtml(x.r,favs.has(x.r.id),x.e)).join('');
+}
+
+// ===== FILTROS AVANZADOS (solo vista: no modifican DATA ni se guardan, salvo «mis ingredientes») =====
+// Datos que usa cada filtro (nunca se inventan):
+//  · proteína / calorías: receta.proteinas y receta.kcal entre raciones (como muestra la tarjeta).
+//  · tiempo: receta.tiempo si es un número de minutos; vacío o con texto = SIN DATO.
+//  · congelable / táper: etiquetas ya existentes «congela_bien» y «para_llevar». Solo se puede saber que SÍ está marcada;
+//    una receta sin marcar es «sin indicar», no «no congelable».
+//  · tipo de carne: receta.carnes (nuevo y opcional). Sin campo = SIN DATO · [] = sin carne · ['pollo',…].
+//  · ingredientes: nombres de receta.ingredientes (mismo catálogo de nombres que la lista de la compra).
+// Una receta sin dato en un filtro activo no cuenta como que cumple ni como que no cumple: se avisa de cuántas son
+// y se pueden incluir con «Incluir también las recetas sin dato».
+const RF_CARNES=[
+  {id:'pollo',nombre:'🍗 Pollo'},{id:'pavo',nombre:'🦃 Pavo'},{id:'ternera',nombre:'🥩 Ternera'},
+  {id:'cerdo',nombre:'🐖 Cerdo'},{id:'jamon_embutidos',nombre:'🥓 Jamón y embutidos'},{id:'ninguna',nombre:'🥦 Sin carne'}
+];
+const RF={pro:null,kmin:null,kmax:null,tmax:'',cong:false,taper:false,carnes:new Set(),fav:false,ing:false,faltan:0,sd:false,mis:new Set()};
+const RF_ING_KEY='mimenu_recetas_ingredientes_v1';
+let rfIng=[]; // [{k:clave,n:nombre}] — ingredientes que la usuaria tiene disponibles (se guarda en este dispositivo)
+try{ const a=JSON.parse(localStorage.getItem(RF_ING_KEY)||'[]'); if(Array.isArray(a)) rfIng=a.filter(x=>x&&typeof x.k==='string'&&typeof x.n==='string'&&x.k); }catch(e){}
+function rfGuardarIng(){ try{ localStorage.setItem(RF_ING_KEY,JSON.stringify(rfIng)); }catch(e){ console.warn('No se pudieron guardar los ingredientes disponibles:',e); } }
+
+function rfNum(id){ const v=document.getElementById(id).value.trim(); if(v==='') return null; const n=Number(v); return isFinite(n)&&n>=0?n:null; }
+let rfPT={}; // etiquetas personales leídas una vez por pintado
+function rfRead(){
+  rfPT=ptLoad();
+  const vivas=new Set(ptTodas().map(x=>x.k)); RF.mis.forEach(k=>{ if(!vivas.has(k)) RF.mis.delete(k); }); // una etiqueta eliminada deja de filtrar
+  RF.pro=rfNum('rf-pro'); RF.kmin=rfNum('rf-kmin'); RF.kmax=rfNum('rf-kmax');
+  RF.tmax=document.getElementById('rf-tmax').value;
+  RF.faltan=Number(document.getElementById('rf-faltan').value)||0;
+  RF.ing=document.getElementById('rf-ing-on').checked;
+  RF.sd=document.getElementById('rf-sd').checked;
+}
+function rfCambio(){ renderRecipes(recipeFilter); }
+function rfToggle(k){ RF[k]=!RF[k]; renderRecipes(recipeFilter); }
+function rfToggleMis(k){ if(RF.mis.has(k)) RF.mis.delete(k); else RF.mis.add(k); renderRecipes(recipeFilter); }
+function rfToggleCarne(id){ if(RF.carnes.has(id)) RF.carnes.delete(id); else RF.carnes.add(id); renderRecipes(recipeFilter); }
+function rfTogglePanel(){
+  const p=document.getElementById('rf-panel'), b=document.getElementById('rf-toggle');
+  p.hidden=!p.hidden; b.setAttribute('aria-expanded',p.hidden?'false':'true');
+}
+function rfIncluirSinDato(){ document.getElementById('rf-sd').checked=true; renderRecipes(recipeFilter); }
+function rfVerTodas(){ const t=[...document.querySelectorAll('.sub-tab')].find(b=>/todas/i.test(b.textContent)); if(t) filterR('todas',t); }
+function rfIngActivo(){ return RF.ing&&rfIng.length>0; }
+
+// Limpia búsqueda y filtros de vista. No toca la categoría elegida, los favoritos ni la lista guardada de ingredientes.
+function rfLimpiar(){
+  document.getElementById('recipe-search').value='';
+  ['rf-pro','rf-kmin','rf-kmax'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('rf-tmax').value=''; document.getElementById('rf-faltan').value='0';
+  document.getElementById('rf-ing-on').checked=false; document.getElementById('rf-sd').checked=false;
+  document.getElementById('rf-ing-q').value=''; rfIngSug();
+  RF.cong=RF.taper=RF.fav=false; RF.carnes.clear(); RF.mis.clear();
+  renderRecipes(recipeFilter);
+}
+
+// ---- Ingredientes: misma normalización que la lista de la compra, más tolerante (sin acentos/paréntesis) ----
+function rfKey(n){ return normTxt(String(n==null?'':n).replace(/\([^)]*\)/g,' ')).replace(/\s+/g,' ').trim(); }
+function rfOpcional(n){ return /\bopcional\b/i.test(String(n==null?'':n)); }
+function rfLimpio(n){ const t=String(n==null?'':n).replace(/\([^)]*\)/g,' ').replace(/\s+/g,' ').trim(); return t||String(n||'').trim(); }
+function rfIngredientes(r){
+  const m=new Map();
+  (r.ingredientes||[]).forEach(i=>{
+    const k=rfKey(i&&i.nombre); if(!k) return;
+    const opt=rfOpcional(i.nombre)||rfOpcional(i.cantidad), p=m.get(k); // «opcional» puede estar en el nombre o en la cantidad
+    if(!p) m.set(k,{k,n:rfLimpio(i.nombre),opt}); else if(p.opt&&!opt) p.opt=false;
+  });
+  return [...m.values()];
+}
+let rfCat=null;
+function rfCatalogo(){
+  if(rfCat) return rfCat;
+  const m=new Map();
+  DATA.recetas.forEach(r=>rfIngredientes(r).forEach(i=>{ const p=m.get(i.k); if(p) p.c++; else m.set(i.k,{k:i.k,n:i.n,c:1}); }));
+  catalogoIngredientes().forEach(b=>{ if(!b||!b.nombre) return; const k=rfKey(b.nombre), p=m.get(k); if(p) p.n=rfLimpio(b.nombre); }); // nombre de la biblioteca si existe
+  return rfCat=[...m.values()];
+}
+let rfSugActual=[];
+function rfIngSug(){
+  const el=document.getElementById('rf-ing-sug'), q=rfKey(document.getElementById('rf-ing-q').value);
+  const ya=new Set(rfIng.map(x=>x.k));
+  let it=rfCatalogo().filter(x=>!ya.has(x.k));
+  if(q) it=it.filter(x=>x.k.includes(q)).sort((a,b)=>(b.k.startsWith(q)-a.k.startsWith(q))||(b.c-a.c)||a.k.localeCompare(b.k));
+  else it=it.sort((a,b)=>b.c-a.c||a.k.localeCompare(b.k));
+  rfSugActual=it.slice(0,q?10:12);
+  el.innerHTML=rfSugActual.length?`<span class="rf-sug-lbl">${q?'Coincidencias':'Los más usados en tus recetas'}:</span>`+rfSugActual.map((x,i)=>`<button type="button" class="rf-chip" onclick="rfIngAdd(${i})">+ ${escAttr(x.n)}</button>`).join(''):(q?'<span class="rf-sug-lbl">Ningún ingrediente de tus recetas coincide con esa búsqueda.</span>':'');
+}
+function rfIngKey(e){ if(e.key==='Enter'&&rfSugActual.length){ e.preventDefault(); rfIngAdd(0); } }
+function rfIngAdd(i){
+  const x=rfSugActual[i]; if(!x||rfIng.some(y=>y.k===x.k)) return;
+  rfIng.push({k:x.k,n:x.n}); rfGuardarIng();
+  document.getElementById('rf-ing-on').checked=true;
+  document.getElementById('rf-ing-q').value=''; rfIngSug();
+  renderRecipes(recipeFilter);
+  document.getElementById('rf-ing-q').focus();
+}
+function rfIngQuitar(i){ rfIng.splice(i,1); rfGuardarIng(); rfIngSug(); renderRecipes(recipeFilter); }
+function rfIngVaciar(){ rfIng=[]; rfGuardarIng(); rfIngSug(); renderRecipes(recipeFilter); }
+
+// ---- Evaluación de una receta frente a los filtros activos ----
+// hard=false → incumple algún filtro con dato conocido. soft=[…] → filtros que no se pueden evaluar por falta de dato.
+function rfMinutos(r){ const s=String(r.tiempo==null?'':r.tiempo).trim(); return /^\d+$/.test(s)?Number(s):null; }
+function rfEval(r){
+  const base=racionesBase(r); let hard=true; const soft=[]; let faltan=null;
+  const t=(conocido,pasa,lab)=>{ if(!conocido){ if(soft.indexOf(lab)<0) soft.push(lab); } else if(!pasa) hard=false; };
+  if(RF.pro!==null){ const v=rcTiene(r.proteinas)?Math.round(Number(r.proteinas)/base):null; t(v!==null,v>=RF.pro,'proteína'); }
+  if(RF.kmin!==null||RF.kmax!==null){
+    const v=rcTiene(r.kcal)?Math.round(Number(r.kcal)/base):null;
+    t(v!==null,v!==null&&(RF.kmin===null||v>=RF.kmin)&&(RF.kmax===null||v<=RF.kmax),'calorías');
+  }
+  if(RF.tmax!==''){ const m=rfMinutos(r); t(m!==null,m!==null&&(RF.tmax==='gt60'?m>60:m<=Number(RF.tmax)),'tiempo'); }
+  const tags=Array.isArray(r.etiquetas)?r.etiquetas:[];
+  if(RF.cong) t(tags.includes('congela_bien'),true,'congelable');
+  if(RF.taper) t(tags.includes('para_llevar'),true,'táper');
+  if(RF.carnes.size){
+    const arr=Array.isArray(r.carnes);
+    t(arr,arr&&(r.carnes.length?r.carnes.some(c=>RF.carnes.has(c)):RF.carnes.has('ninguna')),'tipo de carne');
+  }
+  if(RF.mis.size){ // etiquetas propias: tener o no tener la etiqueta es un hecho, no un dato que falte; deben estar todas
+    const mias=new Set(ptDeObj(rfPT,r.id).map(normTxt));
+    if(![...RF.mis].every(k=>mias.has(k))) hard=false;
+  }
+  if(rfIngActivo()){
+    const tengo=new Set(rfIng.map(x=>x.k));
+    const f=rfIngredientes(r).filter(i=>!i.opt&&!tengo.has(i.k));
+    faltan=f.map(i=>i.n);
+    if(f.length>RF.faltan) hard=false;
+  }
+  return {hard,soft,faltan};
+}
+function rfContarActivos(q){
+  return (q?1:0)+(RF.fav?1:0)+(RF.pro!==null?1:0)+((RF.kmin!==null||RF.kmax!==null)?1:0)+(RF.tmax!==''?1:0)
+    +(RF.cong?1:0)+(RF.taper?1:0)+(RF.carnes.size?1:0)+(RF.mis.size?1:0)+(rfIngActivo()?1:0);
+}
+function rfSyncUI(nAct,q){
+  const nAv=nAct-(q?1:0), bd=document.getElementById('rf-badge');
+  bd.hidden=!nAv; bd.textContent=nAv;
+  document.getElementById('rf-clear').hidden=!nAct;
+  [['rf-fav','fav'],['rf-cong','cong'],['rf-taper','taper']].forEach(([id,k])=>document.getElementById(id).setAttribute('aria-pressed',RF[k]?'true':'false'));
+  const R=DATA.recetas, n=R.length;
+  const cnt=f=>R.filter(f).length, tg=id=>r=>Array.isArray(r.etiquetas)&&r.etiquetas.includes(id);
+  const nT=cnt(r=>rfMinutos(r)!==null), nC=cnt(tg('congela_bien')), nP=cnt(tg('para_llevar')), nK=cnt(r=>Array.isArray(r.carnes));
+  const set=(id,t)=>{ document.getElementById(id).textContent=t; };
+  set('rf-h-tiempo',`${nT} de ${n} recetas tienen el tiempo indicado.`);
+  set('rf-h-org',`Etiquetas prácticas de organización que marcas tú en cada receta (no son una valoración nutricional). Marcadas: ${nC} congelables y ${nP} para táper; el resto está sin indicar.`);
+  set('rf-h-carne',nK?`${nK} de ${n} recetas tienen el tipo de carne indicado; el resto está sin indicar.`:'Aún no hay recetas con el tipo de carne indicado: se indica en el administrador, al editar cada receta.');
+  set('rf-h-pro','');
+  document.getElementById('rf-carnes').innerHTML=RF_CARNES.map(c=>{
+    const k=c.id==='ninguna'?cnt(r=>Array.isArray(r.carnes)&&r.carnes.length===0):cnt(r=>Array.isArray(r.carnes)&&r.carnes.includes(c.id));
+    return `<button type="button" class="rf-chip" aria-pressed="${RF.carnes.has(c.id)}" onclick="rfToggleCarne('${c.id}')">${c.nombre} (${k})</button>`;
+  }).join('');
+  const mis=ptTodas();
+  document.getElementById('rf-mis').innerHTML=mis.map(x=>`<button type="button" class="rf-chip" aria-pressed="${RF.mis.has(x.k)}" onclick="rfToggleMis(${JSON.stringify(x.k).replace(/"/g,'&quot;')})">🏷 ${escAttr(x.n)} (${x.c})</button>`).join('');
+  set('rf-h-mis',mis.length?'Se muestran las recetas que tienen todas las etiquetas seleccionadas.':'Aún no has creado etiquetas personales: se añaden desde la ficha de cada receta.');
+  document.getElementById('rf-ing-sel').innerHTML=rfIng.map((x,i)=>`<button type="button" class="rf-chip rf-sel" aria-pressed="true" aria-label="Quitar ${escAttr(x.n)}" onclick="rfIngQuitar(${i})">${escAttr(x.n)} ✕</button>`).join('')
+    +(rfIng.length>1?'<button type="button" class="rf-linkbtn" onclick="rfIngVaciar()">Quitar todos</button>':'');
+  if(!document.getElementById('rf-ing-sug').innerHTML) rfIngSug();
 }
 
 // ===== Tarjeta de receta (solo presentación; no modifica DATA) =====
@@ -5066,7 +5380,7 @@ function rcImagenUrl(r){
 function rcImgError(img){ const m=img.parentNode; img.remove(); if(m) m.classList.remove('has-img'); }
 function rcTiempo(t){ const s=String(t==null?'':t).trim(); return /^\d+$/.test(s)?s+' min':s; }
 function rcTiene(v){ return v!==null&&v!==undefined&&v!==''&&isFinite(Number(v)); }
-function rcTarjetaHtml(r,fav){
+function rcTarjetaHtml(r,fav,x){
   const base=racionesBase(r), tipo=RC_TIPO_I[r.tipo]?r.tipo:'otro';
   const img=rcImagenUrl(r), tiempo=rcTiempo(r.tiempo), cat=r.tipo?String(r.tipo).charAt(0).toUpperCase()+String(r.tipo).slice(1):'';
   const id=escAttr(r.id);
@@ -5086,6 +5400,8 @@ function rcTarjetaHtml(r,fav){
         <div class="recipe-name">${escAttr(r.nombre||'')}</div>
         ${r.descripcion?`<div class="recipe-desc">${r.descripcion}</div>`:''}
         ${stats?`<div class="rc-stats">${stats}</div>`:''}
+        ${x&&x.faltan?(x.faltan.length?`<div class="rc-falta">Te faltan: ${escAttr(x.faltan.slice(0,4).join(', '))}${x.faltan.length>4?` y ${x.faltan.length-4} más`:''}</div>`:'<div class="rc-falta ok">✓ Tienes todos los ingredientes</div>'):''}
+        ${x&&x.soft&&x.soft.length?`<div class="rc-sd">Sin dato: ${escAttr(x.soft.join(', '))}</div>`:''}
       </div>
     </div>`;
 }
@@ -5392,11 +5708,9 @@ function actualizarModalRaciones(){
   const set=(id,t)=>{ const e=document.getElementById(id); if(e) e.textContent=t; };
   set('rac-n',n);
   document.getElementById('rac-minus').disabled=n<=1;
-  set('mm-k',Math.round(r.kcal*f));
-  set('mm-p',Math.round(r.proteinas*f)+'g');
-  set('mm-c',Math.round(r.carbos*f)+'g');
-  set('mm-g',Math.round(r.grasas*f)+'g');
-  set('rac-pr',`Por ración · ${Math.round(r.kcal/base)}\u00A0kcal · P\u00A0${Math.round(r.proteinas/base)}g · C\u00A0${Math.round(r.carbos/base)}g · G\u00A0${Math.round(r.grasas/base)}g`);
+  // Las 4 casillas son POR RACIÓN (no cambian). Al elegir otro nº de raciones se muestra además el total.
+  const tot=v=>rcTiene(v)?Math.round(Number(v)*f):'—';
+  set('rac-pr',n===1?'':`Total para ${n} raciones · ${tot(r.kcal)}\u00A0kcal · P\u00A0${tot(r.proteinas)}g · C\u00A0${tot(r.carbos)}g · G\u00A0${tot(r.grasas)}g`);
   let alguna=false;
   (r.ingredientes||[]).forEach((i,idx)=>{
     const q=escalarCantidad(i.cantidad,f);
@@ -5434,26 +5748,46 @@ function favoritasSet(){
 // Si se marca/desmarca una favorita en el administrador (otra pestaña), la biblioteca se actualiza sola
 window.addEventListener('storage',e=>{ if(e.key===FAV_KEY&&DATA&&document.getElementById('recipes-container')) renderRecipes(recipeFilter); });
 
+// ===== FICHA DE RECETA =====
+// Solo muestra lo que la receta tiene: lo que falta se indica como «no indicado/no especificada» o no se muestra.
+// Cantidades, unidades y pasos se muestran tal cual están guardados (el escalado por raciones solo actúa si lo pides).
+function fcPorRacion(v,base,suf){ return rcTiene(v)?Math.round(Number(v)/base)+(suf||''):'—'; }
+function fcNum1(v){ return rcTiene(v)?String(Math.round(Number(v)*10)/10):'—'; }
+function fcTablaIngredientes(r){
+  const fila=i=>`<tr><td>${escAttr(i.nombre||'')}</td><td>${fcNum1(i.kcal)}</td><td>${fcNum1(i.proteinas)}</td><td>${fcNum1(i.carbos)}</td><td>${fcNum1(i.grasas)}</td></tr>`;
+  const base=racionesBase(r);
+  return `<details class="fc-more">
+    <summary>Información adicional: nutrición por ingrediente</summary>
+    <div class="fc-more-body">
+      <p class="fc-cap">Valores guardados con la receta, para las cantidades originales (${base} ${base===1?'ración':'raciones'}). No cambian al elegir otro número de raciones.</p>
+      <table class="fc-tbl"><thead><tr><th>Ingrediente</th><th>kcal</th><th>P (g)</th><th>C (g)</th><th>G (g)</th></tr></thead>
+      <tbody>${r.ingredientes.map(fila).join('')}</tbody>
+      <tfoot><tr><td>Total de la receta</td><td>${fcNum1(r.kcal)}</td><td>${fcNum1(r.proteinas)}</td><td>${fcNum1(r.carbos)}</td><td>${fcNum1(r.grasas)}</td></tr></tfoot></table>
+    </div>
+  </details>`;
+}
 function openModal(id){
   const r=getR(id); if(!r) return;
   modalRecId=id; modalRaciones=racionesBase(r);
-  const base=racionesBase(r);
+  const base=racionesBase(r), img=rcImagenUrl(r), nIng=(r.ingredientes||[]).length;
   document.getElementById('modal-title').textContent=r.nombre;
   document.getElementById('modal-tipo').textContent=r.tipo?r.tipo.charAt(0).toUpperCase()+r.tipo.slice(1):'';
-  document.getElementById('modal-tags').innerHTML=etiquetasDeReceta(r).map(t=>`<span class="mh-chip">${t.nombre}</span>`).join('');
+  ptPintarHead(r);
+  const racDef=!(Number.isInteger(Number(r.raciones))&&Number(r.raciones)>=1);
   document.getElementById('modal-meta').innerHTML=
-    (r.tiempo?`<span>⏱ ${r.tiempo}</span>`:'')+`<span>🍽 Para ${base} ${base===1?'ración':'raciones'}</span>`;
+    `<span>⏱ ${rcTiempo(r.tiempo)?escAttr(rcTiempo(r.tiempo)):'Tiempo no indicado'}</span>`+
+    `<span>🍽 Para ${base} ${base===1?'ración':'raciones'}${racDef?' (valor por defecto: la receta no lo indica)':''}</span>`;
   document.getElementById('modal-fav').hidden=!esFavorita(id);
   document.getElementById('modal-body').innerHTML=`
     <div class="fc-actions"><button type="button" class="btn-add-menu" onclick="openAddMenu()">➕ Añadir al menú</button></div>
-    ${r.descripcion?`<p class="fc-desc">${r.descripcion}</p>`:''}
-    <section class="fc-sec" style="margin-top:${r.descripcion?'1.5rem':'0'}">
-      <div class="sec-lbl">Nutrición</div>
+    ${img?`<div class="fc-img"><img src="${escAttr(img)}" alt="" decoding="async" onerror="this.parentNode.remove()"></div>`:''}
+    <section class="fc-sec" style="margin-top:0">
+      <div class="sec-lbl">Nutrición por ración</div>
       <div class="modal-macros" style="margin-bottom:0">
-        <div class="mm-box mb-k"><span class="v" id="mm-k">${Math.round(r.kcal)}</span><span class="l">kcal</span></div>
-        <div class="mm-box mb-p"><span class="v" id="mm-p">${Math.round(r.proteinas)}g</span><span class="l">prot</span></div>
-        <div class="mm-box mb-c"><span class="v" id="mm-c">${Math.round(r.carbos)}g</span><span class="l">carbos</span></div>
-        <div class="mm-box mb-g"><span class="v" id="mm-g">${Math.round(r.grasas)}g</span><span class="l">grasas</span></div>
+        <div class="mm-box mb-k"><span class="v">${fcPorRacion(r.kcal,base)}</span><span class="l">kcal</span></div>
+        <div class="mm-box mb-p"><span class="v">${fcPorRacion(r.proteinas,base,'g')}</span><span class="l">prot</span></div>
+        <div class="mm-box mb-c"><span class="v">${fcPorRacion(r.carbos,base,'g')}</span><span class="l">carbos</span></div>
+        <div class="mm-box mb-g"><span class="v">${fcPorRacion(r.grasas,base,'g')}</span><span class="l">grasas</span></div>
       </div>
       <div class="rac-pr" id="rac-pr"></div>
     </section>
@@ -5467,20 +5801,92 @@ function openModal(id){
         </div>
       </div>
     </section>
-    ${r.ingredientes?.length?`<section class="fc-sec">
+    <section class="fc-sec">
       <div class="sec-lbl">Ingredientes</div>
-      <ul class="ing-list">${r.ingredientes.map((i,idx)=>`<li><span class="ing-qty" id="ing-q-${idx}">${i.cantidad}</span><span class="ing-name">${i.nombre}</span></li>`).join('')}</ul>
-      <div class="rac-note" id="rac-note">* Cantidad no escalada: contiene una fracción escrita en texto.</div>
+      ${nIng?`<ul class="ing-list">${r.ingredientes.map((i,idx)=>`<li><span class="ing-qty" id="ing-q-${idx}">${escAttr(i.cantidad==null?'':i.cantidad)}</span><span class="ing-name">${escAttr(i.nombre||'')}</span></li>`).join('')}</ul>
+      <div class="rac-note" id="rac-note">* Cantidad no escalada: contiene una fracción escrita en texto.</div>`:'<p class="fc-nd">Esta receta no tiene ingredientes registrados.</p>'}
+    </section>
+    <section class="fc-sec">
+      <div class="sec-lbl">Elaboración</div>
+      ${r.pasos&&r.pasos.length?`<ol class="steps-ol">${r.pasos.map(p=>`<li><span>${escAttr(p)}</span></li>`).join('')}</ol>`:'<p class="fc-nd">Esta receta no tiene pasos de preparación registrados.</p>'}
+    </section>
+    ${(r.descripcion&&String(r.descripcion).trim())||(r.observaciones&&String(r.observaciones).trim())?`<section class="fc-sec">
+      <div class="sec-lbl">Observaciones</div>
+      ${r.descripcion&&String(r.descripcion).trim()?`<div class="fc-sub">Descripción</div><p class="fc-desc">${escAttr(r.descripcion)}</p>`:''}
+      ${r.observaciones&&String(r.observaciones).trim()?`<div class="fc-sub">Notas</div><p class="fc-obs">${escAttr(r.observaciones)}</p>`:''}
     </section>`:''}
-    ${r.pasos?.length?`<section class="fc-sec">
-      <div class="sec-lbl">Preparación</div>
-      <ol class="steps-ol">${r.pasos.map(p=>`<li><span>${p}</span></li>`).join('')}</ol>
-    </section>`:''}
+    ${nIng?fcTablaIngredientes(r):''}
+    <section class="fc-sec" id="pt-sec">
+      <div class="sec-lbl">Mis etiquetas</div>
+      <div class="pt-chips" id="pt-chips"></div>
+      <div class="pt-add">
+        <input class="rf-in" id="pt-input" type="text" maxlength="40" autocomplete="off" placeholder="Añadir etiqueta (p. ej. Económica)" aria-label="Nueva etiqueta personal" onkeydown="ptKey(event)">
+        <button type="button" class="pt-btn" onclick="ptAnadir()">Añadir</button>
+      </div>
+      <div class="pt-sug" id="pt-sug"></div>
+      <div class="rf-hint" style="margin-top:.5rem">Son solo tuyas: se guardan en este dispositivo y no cambian la categoría ni las etiquetas de la receta.</div>
+    </section>
   `;
   actualizarModalRaciones();
+  ptPintar();
   document.getElementById('modal').classList.add('open');
   document.getElementById('modal').scrollTop=0;
 }
+
+// ===== ETIQUETAS PERSONALES =====
+// Libres, solo de quien las crea. Se guardan en este dispositivo (como los favoritos): { idReceta: ['Económica', ...] }.
+// No se escribe nada en DATA ni en data.json y no tocan la categoría (receta.tipo) ni las etiquetas fijas (receta.etiquetas).
+const PT_KEY='mimenu_etiquetas_personales_v1', PT_MAX=20;
+function ptLoad(){
+  try{ const o=JSON.parse(localStorage.getItem(PT_KEY)||'{}'); return o&&typeof o==='object'&&!Array.isArray(o)?o:{}; }catch(e){ return {}; }
+}
+function ptSave(o){ try{ localStorage.setItem(PT_KEY,JSON.stringify(o)); return true; }catch(e){ console.warn('No se pudieron guardar las etiquetas personales:',e); return false; } }
+function ptNorm(t){ return String(t==null?'':t).replace(/\s+/g,' ').trim().slice(0,40); }
+function ptDeObj(o,id){ const a=o[id]; return Array.isArray(a)?a.filter(x=>typeof x==='string'&&ptNorm(x)):[]; }
+function ptDe(id){ return ptDeObj(ptLoad(),id); }
+// Todas las etiquetas personales en uso (de recetas que existen): [{k,n,c}] ordenadas por uso
+function ptTodas(){
+  const o=ptLoad(), ids=new Set((DATA&&DATA.recetas||[]).map(r=>r.id)), m=new Map();
+  Object.keys(o).forEach(id=>{ if(!ids.has(id)) return; ptDeObj(o,id).forEach(t=>{ const k=normTxt(t), p=m.get(k); if(p) p.c++; else m.set(k,{k,n:t,c:1}); }); });
+  return [...m.values()].sort((a,b)=>b.c-a.c||a.n.localeCompare(b.n,'es'));
+}
+function ptPintarHead(r){
+  document.getElementById('modal-tags').innerHTML=
+    etiquetasDeReceta(r).map(t=>`<span class="mh-chip">${t.nombre}</span>`).join('')+
+    ptDe(r.id).map(t=>`<span class="mh-chip mh-p">🏷 ${escAttr(t)}</span>`).join('');
+}
+function ptPintar(){
+  const r=getR(modalRecId); if(!r) return;
+  const mias=ptDe(r.id), tengo=new Set(mias.map(normTxt));
+  ptPintarHead(r);
+  const ch=document.getElementById('pt-chips'); if(!ch) return;
+  ch.innerHTML=mias.length?mias.map((t,i)=>`<span class="pt-chip">${escAttr(t)}<button type="button" onclick="ptQuitar(${i})" aria-label="Quitar la etiqueta ${escAttr(t)}">✕</button></span>`).join(''):'<span class="fc-nd">Esta receta aún no tiene etiquetas personales.</span>';
+  const otras=ptTodas().filter(x=>!tengo.has(x.k)).slice(0,10);
+  document.getElementById('pt-sug').innerHTML=otras.length?'<span class="rf-hint" style="width:100%">Tus otras etiquetas:</span>'+otras.map((x,i)=>`<button type="button" class="rf-chip" onclick="ptAnadir(${JSON.stringify(x.n).replace(/"/g,'&quot;')})">+ ${escAttr(x.n)}</button>`).join(''):'';
+}
+function ptKey(e){ if(e.key==='Enter'){ e.preventDefault(); ptAnadir(); } }
+function ptAnadir(texto){
+  const r=getR(modalRecId); if(!r) return;
+  const inp=document.getElementById('pt-input'), t=ptNorm(texto!==undefined?texto:inp.value); if(!t) return;
+  const o=ptLoad(), mias=ptDeObj(o,r.id);
+  if(mias.some(x=>normTxt(x)===normTxt(t))){ showToast('Esta receta ya tiene esa etiqueta'); return; }
+  if(mias.length>=PT_MAX){ showToast(`Máximo ${PT_MAX} etiquetas por receta`); return; }
+  const previa=ptTodas().find(x=>x.k===normTxt(t)); // misma ortografía que ya usas en otras recetas
+  o[r.id]=mias.concat(previa?previa.n:t);
+  if(!ptSave(o)){ showToast('⚠ No se pudo guardar la etiqueta en este navegador'); return; }
+  if(texto===undefined) inp.value='';
+  ptPintar(); ptRefrescarBiblioteca();
+  if(texto===undefined) inp.focus();
+}
+function ptQuitar(i){
+  const r=getR(modalRecId); if(!r) return;
+  const o=ptLoad(), mias=ptDeObj(o,r.id); if(i<0||i>=mias.length) return;
+  mias.splice(i,1);
+  if(mias.length) o[r.id]=mias; else delete o[r.id];
+  if(!ptSave(o)){ showToast('⚠ No se pudo guardar el cambio en este navegador'); return; }
+  ptPintar(); ptRefrescarBiblioteca();
+}
+function ptRefrescarBiblioteca(){ if(DATA&&document.getElementById('recipes-container')) renderRecipes(recipeFilter); }
 
 function closeOut(e){if(e.target===document.getElementById('modal')) closeModal();}
 

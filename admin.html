@@ -329,6 +329,12 @@ label.tag-opt.on{background:var(--green-light);border-color:var(--green);color:v
 .ri-ph{font-size:1.6rem;line-height:1;opacity:.85}
 .ri-media.has-img .ri-ph{display:none}
 .ri-por{font-size:.74rem;font-weight:700;color:var(--ink-soft)}
+.carne-box{display:flex;flex-direction:column;gap:.5rem;align-items:flex-start}
+.carne-radios,.carne-opts{display:flex;flex-wrap:wrap;gap:.4rem}
+.carne-opts[hidden]{display:none}
+.btn-link-sm{min-height:40px;padding:0 .85rem;border-radius:var(--r-sm);border:1.5px dashed var(--line);background:none;color:var(--green-deep);font-size:.78rem;font-weight:700;cursor:pointer}
+.btn-link-sm:hover{border-color:var(--green);background:var(--green-light)}
+.rtag-carne{background:var(--clay-light);color:#8a3d27}
 .field-hint{font-size:.72rem;color:var(--ink-soft);margin-top:.25rem;line-height:1.4}
 /* POSIBLES DUPLICADOS DE INGREDIENTES (solo aviso, tono ámbar suave) */
 .dup-box{background:#fbf3df;border:1px solid #ead9a8;border-left:4px solid var(--gold);border-radius:var(--r);padding:.85rem 1rem;margin:.75rem 0;box-shadow:var(--shadow);color:#5e4710}
@@ -408,6 +414,7 @@ label.tag-opt.on{background:var(--green-light);border-color:var(--green);color:v
   <button class="fav-chip" id="fav-filter-btn" aria-pressed="false" onclick="toggleFavFilter(this)">♥ Favoritas</button>
   </div>
   <div class="tag-filter" id="recipe-tag-filter" role="group" aria-label="Filtrar por etiquetas"></div>
+  <div class="tag-filter" id="recipe-pend-filter" role="group" aria-label="Filtrar por datos pendientes"></div>
   <div class="filter-status" id="recipe-filter-status" aria-live="polite">
     <span><span id="recipe-count"></span><span id="recipe-active" class="fs-active"></span></span>
     <button type="button" class="btn-clear-filters" id="btn-clear-filters" onclick="clearRecipeFilters()" hidden>✕ Limpiar filtros</button>
@@ -530,8 +537,20 @@ label.tag-opt.on{background:var(--green-light);border-color:var(--green);color:v
       <label>Descripción (opcional)</label>
       <textarea id="f-desc" rows="2" placeholder="Breve descripción..."></textarea>
 
+      <label for="f-obs">Observaciones (opcional)</label>
+      <textarea id="f-obs" rows="3" placeholder="Notas, trucos, variantes… Se muestran en la ficha de la receta."></textarea>
+
       <label>Etiquetas</label>
       <div class="tag-picker" id="f-etiquetas"></div>
+      <div class="field-hint">«Congela bien» y «Para llevar» (táper) son etiquetas de organización: no indican nada sobre lo saludable de la receta. Sin marcar = sin indicar.</div>
+
+      <label>Tipo de carne</label>
+      <div class="carne-box" id="f-carne">
+        <div class="carne-radios" id="f-carne-estado"></div>
+        <div class="carne-opts" id="f-carne-opts" hidden></div>
+        <button type="button" class="btn-link-sm" onclick="sugerirCarnes()">Sugerir según los ingredientes</button>
+        <div class="field-hint">«Sin indicar» no es lo mismo que «Sin carne»: las recetas sin indicar no se pueden filtrar por tipo de carne. La sugerencia solo marca casillas; tú decides y guardas.</div>
+      </div>
 
       <hr class="section-divider">
       <label>Ingredientes</label>
@@ -790,6 +809,76 @@ function getSelectedTags(){
 }
 buildTagPicker();
 
+// ===== TIPO DE CARNE =====
+// receta.carnes: sin campo = sin indicar (no se asume nada) · [] = sin carne · ['pollo',...] = lleva esas carnes.
+const CARNES=[
+  {id:'pollo',nombre:'🍗 Pollo'},{id:'pavo',nombre:'🦃 Pavo'},{id:'ternera',nombre:'🥩 Ternera'},
+  {id:'cerdo',nombre:'🐖 Cerdo'},{id:'jamon_embutidos',nombre:'🥓 Jamón y embutidos'}
+];
+function carnesDeReceta(r){ return r&&Array.isArray(r.carnes)?CARNES.filter(c=>r.carnes.includes(c.id)):null; }
+function recipeCarnesHtml(r){
+  if(!r||!Array.isArray(r.carnes)) return '';
+  const c=carnesDeReceta(r);
+  return `<div class="recipe-tags"><span class="rtag rtag-carne">${c.length?c.map(x=>x.nombre).join(' · '):'Sin carne'}</span></div>`;
+}
+function buildCarnePicker(){
+  document.getElementById('f-carne-estado').innerHTML=[['sd','Sin indicar'],['no','Sin carne'],['si','Con carne']].map(([v,t])=>
+    `<label class="tag-opt"><input type="radio" name="f-carne-estado" value="${v}" onchange="syncCarneUI()"><span>${t}</span></label>`).join('');
+  document.getElementById('f-carne-opts').innerHTML=CARNES.map(c=>
+    `<label class="tag-opt"><input type="checkbox" value="${c.id}" onchange="this.parentElement.classList.toggle('on',this.checked)"><span>${c.nombre}</span></label>`).join('');
+}
+function syncCarneUI(){
+  const est=document.querySelector('#f-carne-estado input:checked');
+  document.querySelectorAll('#f-carne-estado label').forEach(l=>l.classList.toggle('on',l.querySelector('input').checked));
+  document.getElementById('f-carne-opts').hidden=!(est&&est.value==='si');
+}
+function setCarneForm(carnes){
+  const v=!Array.isArray(carnes)?'sd':(carnes.length?'si':'no');
+  document.querySelectorAll('#f-carne-estado input').forEach(i=>i.checked=i.value===v);
+  document.querySelectorAll('#f-carne-opts input').forEach(cb=>{ cb.checked=Array.isArray(carnes)&&carnes.includes(cb.value); cb.parentElement.classList.toggle('on',cb.checked); });
+  syncCarneUI();
+}
+// Devuelve {estado:'sd'|'no'|'si', ids:[...]}
+function getCarneForm(){
+  const est=(document.querySelector('#f-carne-estado input:checked')||{}).value||'sd';
+  return {estado:est,ids:est==='si'?[...document.querySelectorAll('#f-carne-opts input:checked')].map(c=>c.value):[]};
+}
+// Solo una ayuda: marca casillas según los NOMBRES de los ingredientes del formulario. Los caldos no cuentan.
+// Es orientativo (p. ej. "carne picada" sin más no se asigna a ninguna carne): la persona revisa y guarda.
+const CARNE_KW={pollo:/\b(pollo|pechuga|muslo|contramuslo)\b/,pavo:/\bpavo\b/,ternera:/\b(ternera|vacuno|buey)\b/,cerdo:/\b(cerdo|lomo|costilla|solomillo de cerdo)\b/,jamon_embutidos:/\b(jamon|chorizo|salchicha|bacon|panceta|embutido|fiambre)\b/};
+function sugerirCarnes(){
+  const nombres=[...document.querySelectorAll('#ing-container .ing-row')].map(row=>(row.querySelector('input[type=text]')||{}).value||'')
+    .map(n=>normalizeSearch(n)).filter(n=>n&&!/\bcaldo\b/.test(n));
+  const ids=Object.keys(CARNE_KW).filter(k=>nombres.some(n=>CARNE_KW[k].test(n)));
+  if(!ids.length){ toast('No se ha detectado ninguna carne en los nombres de los ingredientes. Márcalo tú si procede.'); return; }
+  document.querySelectorAll('#f-carne-estado input').forEach(i=>i.checked=i.value==='si');
+  document.querySelectorAll('#f-carne-opts input').forEach(cb=>{ cb.checked=ids.includes(cb.value); cb.parentElement.classList.toggle('on',cb.checked); });
+  syncCarneUI();
+  toast('Sugerencia aplicada: revísala y guarda la receta.');
+}
+buildCarnePicker();
+
+// ===== DATOS PENDIENTES (solo vista) =====
+// Ayuda para completar la biblioteca: localiza recetas a las que les falta un dato que usan los filtros de la app.
+const PENDIENTES=[{id:'tiempo',nombre:'⏱ Sin tiempo'},{id:'carne',nombre:'🥩 Sin tipo de carne'}];
+const adminPend=new Set();
+function recetaTienePendiente(r,id){
+  if(id==='tiempo') return !/^\d+$/.test(String(r.tiempo==null?'':r.tiempo).trim());
+  if(id==='carne') return !Array.isArray(r.carnes);
+  return false;
+}
+function buildPendFilter(){
+  document.getElementById('recipe-pend-filter').innerHTML='<span class="tag-filter-lbl">Datos pendientes:</span>'+PENDIENTES.map(p=>
+    `<button type="button" class="tag-chip" data-pend="${p.id}" aria-pressed="false" onclick="togglePend('${p.id}')">${p.nombre}</button>`).join('');
+}
+function syncPendChips(){
+  document.querySelectorAll('#recipe-pend-filter .tag-chip').forEach(b=>{
+    const p=PENDIENTES.find(x=>x.id===b.dataset.pend), on=adminPend.has(b.dataset.pend);
+    b.classList.toggle('active',on); b.setAttribute('aria-pressed',on?'true':'false'); b.textContent=(on?'✓ ':'')+p.nombre;
+  });
+}
+function togglePend(id){ if(adminPend.has(id)) adminPend.delete(id); else adminPend.add(id); renderRecipeList(adminFilter); }
+
 // ===== FILTRO POR ETIQUETAS (solo vista; no se guarda ni toca DATA) =====
 // Varias etiquetas seleccionadas = AND (la receta debe tenerlas todas). Sin persistencia a propósito.
 const adminTagsFilter=new Set();
@@ -817,10 +906,11 @@ function clearRecipeFilters(){
   adminSoloFavoritas=false;
   const fb=document.getElementById('fav-filter-btn');
   if(fb){ fb.classList.remove('active'); fb.setAttribute('aria-pressed','false'); }
-  adminTagsFilter.clear();
+  adminTagsFilter.clear(); adminPend.clear();
   renderRecipeList(adminFilter);
 }
 buildTagFilter();
+buildPendFilter();
 
 // ===== RACIONES =====
 // Se guardan dentro de cada receta como entero >=1: receta.raciones=4.
@@ -1200,15 +1290,16 @@ function renderRecipeList(tipo){
     const t=Array.isArray(r.etiquetas)?r.etiquetas:[]; // sin campo o [] = sin etiquetas
     return [...adminTagsFilter].every(id=>t.includes(id));
   });
+  if(adminPend.size) list=list.filter(r=>[...adminPend].every(id=>recetaTienePendiente(r,id)));
   // contador + indicador de filtros activos (cada filtro cuenta 1; cada etiqueta cuenta 1)
-  const nAct=(q?1:0)+(tipo!=='todas'?1:0)+(adminSoloFavoritas?1:0)+adminTagsFilter.size;
-  syncTagFilterChips();
+  const nAct=(q?1:0)+(tipo!=='todas'?1:0)+(adminSoloFavoritas?1:0)+adminTagsFilter.size+adminPend.size;
+  syncTagFilterChips(); syncPendChips();
   document.getElementById('recipe-count').textContent=list.length+(list.length===1?' receta':' recetas');
   document.getElementById('recipe-active').textContent=nAct?' · Filtros activos: '+nAct:'';
   document.getElementById('btn-clear-filters').hidden=!nAct;
   if(!list.length){
     let msg;
-    if(adminTagsFilter.size) msg='No hay recetas que coincidan con estos filtros.';
+    if(adminTagsFilter.size||adminPend.size) msg='No hay recetas que coincidan con estos filtros.';
     else if(adminSoloFavoritas){
       if(q) msg='No se han encontrado recetas favoritas para “'+esc(rawQuery)+'”.';
       else if(!DATA.recetas.some(r=>isFav(r.id))) msg='Aún no tienes recetas favoritas.';
@@ -1238,6 +1329,7 @@ function renderRecipeList(tipo){
           ${recipeRacionesHtml(r)}
         </div>
         ${recipeTagsHtml(r)}
+        ${recipeCarnesHtml(r)}
         <div class="recipe-item-meta ri-nutri">
           <span class="rm rm-k">${Math.round(r.kcal)} kcal</span>
           <span class="rm rm-p">P:${Math.round(r.proteinas)}g</span>
@@ -1258,14 +1350,14 @@ function openNewRecipeModal(){
   editingRecipeId=null; macroManual=false;
   document.getElementById('recipe-modal-title').textContent='Nueva receta';
   document.getElementById('f-id').value='';
-  ['f-nombre','f-tiempo','f-desc','f-imagen'].forEach(id=>document.getElementById(id).value='');
+  ['f-nombre','f-tiempo','f-desc','f-imagen','f-obs'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('f-tipo').value='desayuno';
   document.getElementById('f-raciones').value=RACIONES_DEFECTO;
   ['f-kcal','f-prot','f-carbos','f-grasas'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('ing-container').innerHTML='';
   document.getElementById('steps-container').innerHTML='';
   addIngRow(); addStepRow();
-  setTagChecks([]);
+  setTagChecks([]); setCarneForm(undefined);
   refreshIngLibrarySelect();
   updateMacroPreview();
   document.getElementById('recipe-modal').classList.add('open');
@@ -1281,6 +1373,7 @@ function openEditRecipeModal(id){
   document.getElementById('f-tiempo').value=r.tiempo||'';
   document.getElementById('f-desc').value=r.descripcion||'';
   document.getElementById('f-imagen').value=(typeof r.imagen==='string'?r.imagen:'')||'';
+  document.getElementById('f-obs').value=(typeof r.observaciones==='string'?r.observaciones:'')||'';
   document.getElementById('f-raciones').value=racionesDeReceta(r);
   document.getElementById('f-kcal').value=r.kcal||'';
   document.getElementById('f-prot').value=r.proteinas||'';
@@ -1297,7 +1390,7 @@ function openEditRecipeModal(id){
   const stC=document.getElementById('steps-container'); stC.innerHTML='';
   (r.pasos||[]).forEach(p=>addStepRow(p));
   if(!r.pasos?.length) addStepRow();
-  setTagChecks(r.etiquetas);
+  setTagChecks(r.etiquetas); setCarneForm(r.carnes);
 
   refreshIngLibrarySelect();
   updateMacroPreview();
@@ -1417,6 +1510,11 @@ function saveRecipe(){
     return;
   }
 
+  const carne=getCarneForm();
+  if(carne.estado==='si'&&!carne.ids.length){
+    alert('Has indicado «Con carne» pero no has marcado ningún tipo. Marca al menos uno, o elige «Sin carne» o «Sin indicar».');
+    return;
+  }
   const imagen=document.getElementById('f-imagen').value.trim();
   if(imagen&&!imagenUrlValida(imagen)){
     alert('La dirección de la imagen no es válida. Usa una URL que empiece por http:// o https://, o una ruta como images/receta.jpg (o déjala vacía).');
@@ -1444,7 +1542,13 @@ function saveRecipe(){
   const pasos=[];
   document.querySelectorAll('#steps-container textarea').forEach(ta=>{const v=ta.value.trim();if(v) pasos.push(v);});
 
+  // Al editar se conservan los campos que este formulario no gestiona (nunca se pierde información de la receta)
+  const GESTIONADOS=['id','nombre','tipo','tiempo','descripcion','raciones','kcal','proteinas','carbos','grasas','ingredientes','pasos','etiquetas','imagen','carnes','observaciones'];
+  const previa=editingRecipeId?DATA.recetas.find(x=>x.id===editingRecipeId):null;
+  const conservados={};
+  if(previa) Object.keys(previa).forEach(k=>{ if(!GESTIONADOS.includes(k)) conservados[k]=previa[k]; });
   const receta={
+    ...conservados,
     id: editingRecipeId||genId('r'),
     nombre,
     tipo: document.getElementById('f-tipo').value,
@@ -1460,6 +1564,9 @@ function saveRecipe(){
   const etiquetas=getSelectedTags();
   if(etiquetas.length) receta.etiquetas=etiquetas;
   if(imagen) receta.imagen=imagen;
+  const obs=document.getElementById('f-obs').value.trim();
+  if(obs) receta.observaciones=obs;
+  if(carne.estado==='no') receta.carnes=[]; else if(carne.estado==='si') receta.carnes=carne.ids; // 'Sin indicar' = sin campo
 
   if(editingRecipeId){
     const idx=DATA.recetas.findIndex(r=>r.id===editingRecipeId);
@@ -1756,8 +1863,9 @@ function importTextRecipe(){
   document.getElementById('f-tiempo').value=document.getElementById('import-tiempo').value;
   document.getElementById('f-desc').value='';
   document.getElementById('f-imagen').value='';
+  document.getElementById('f-obs').value='';
   document.getElementById('f-raciones').value=RACIONES_DEFECTO;
-  setTagChecks([]);
+  setTagChecks([]); setCarneForm(undefined);
 
   // Fill macros if detected
   if(result.totalKcal){
